@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import {spawn} from 'node:child_process'
+import {readFile} from 'node:fs/promises'
+import {setTimeout as delay} from 'node:timers/promises'
+import {chromium,firefox,webkit} from 'playwright'
+
+const base='http://127.0.0.1:4407/'
+const child=spawn(process.execPath,['tools/serve.mjs'],{stdio:'inherit'})
+try {
+  for (let i=0;i<70;i++) {
+    if (await fetch(base).then(response=>response.ok).catch(()=>false)) break
+    await delay(100)
+  }
+  for (const engine of [chromium,firefox,webkit]) {
+    const browser=await engine.launch()
+    try {
+      if(engine===chromium) {
+        const tab=await browser.newPage()
+        await tab.goto(base)
+        console.log('Proof',await tab.evaluate(async()=> (await import('/test/proof.js')).proof()))
+        await tab.close()
+      }
+      for(const width of [390,360,1440]) {
+        console.log(engine.name(),width)
+        const mobile=width!==1440
+        const page=await browser.newPage({viewport:{width,height:mobile?844:960},hasTouch:mobile})
+        const failures=[]
+        page.on('pageerror',e=>failures.push(String(e)))
+        page.on('console',message=>{if(message.type()==='error') failures.push(message.text())})
+        page.setDefaultTimeout(12000)
+        await page.goto(base)
+        await page.waitForFunction(()=>document.querySelector('#dimensions')?.textContent)
+        assert.equal(await page.evaluate(()=>document.body.scrollWidth),width)
+        const activate=async selector=>mobile?page.tap(selector):page.click(selector)
+        await activate('#compare')
+        assert.match(await page.innerText('#compare'),/Show embroidery/)
+        await activate('#compare')
+        await activate('#shuffle')
+        await page.setInputFiles('#file',{name:'wrong.jpg',mimeType:'image/jpeg',buffer:Buffer.from('hello')})
+        await page.waitForSelector('#error')
+        assert.match(await page.innerText('#error'),/JPEG/)
+        const photo=await page.evaluate(()=>{
+          const c=document.createElement('canvas')
+          c.width=800; c.height=600
+          const p=c.getContext('2d')
+          p.fillStyle='#c9dcdd';p.fillRect(0,0,800,600)
+          p.fillStyle='#413421';p.beginPath();p.arc(200,300,72,0,Math.PI*2);p.fill()
+          p.fillStyle='#913329';p.beginPath();p.ellipse(450,300,62,45,.4,0,Math.PI*2);p.fill()
+          return c.toDataURL().split(',')[1]
+        })
+        await page.setInputFiles('#file',{name:'cloth.png',mimeType:'image/png',buffer:Buffer.from(photo,'base64')})
+        await page.waitForSelector('#coinPanel')
+        await activate('#next')
+        await page.waitForSelector('#error')
+        const mark=async x=>{
+          await page.locator('#view').scrollIntoViewIfNeeded()
+          const b=await page.locator('#view').boundingBox()
+          const px=b.x+b.width*x, py=b.y+b.height*.5
+          if(mobile) await page.touchscreen.tap(px,py)
+          else await page.mouse.click(px,py)
+        }
+        await mark(.25)
+        assert.ok(Math.abs(Number(await page.inputValue('#width'))-144)<4)
+        await page.fill('#diameter','24')
+        await activate('#next')
+        await activate('#make')
+        await page.waitForSelector('#error')
+        await mark(.5625)
+        await activate('#add')
+        await page.focus('#view')
+        await page.keyboard.press('Shift+ArrowRight')
+        await page.keyboard.press('Space')
+        await activate('#undo')
+        await activate('#make')
+        await page.waitForSelector('#designPanel')
+        await activate('#styles button:nth-child(2)')
+        await activate('#palettes button:nth-child(2)')
+        await page.selectOption('#paper','Letter')
+        const download=page.waitForEvent('download')
+        await activate('#download')
+        const file=await download
+        assert.equal(file.suggestedFilename(),'StainBloom-Letter.pdf')
+        const data=await readFile(await file.path(),'ascii')
+        assert.match(data,/^%PDF-1.4/)
+        assert.match(data,/\/MediaBox \[0 0 612 792\]/)
+        assert.match(data,/French knots/)
+        assert.match(data,/#42498B/)
+        assert.ok(data.length>1000)
+        await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+        await page.reload()
+        await page.waitForFunction(()=>document.querySelector('#dimensions')?.textContent)
+        assert.equal(await page.inputValue('#paper'),'Letter')
+        assert.equal(await page.innerText('#kind'),'Your photo')
+        if(engine===chromium) {
+          await page.context().setOffline(true)
+          await page.reload()
+          await page.waitForFunction(()=>document.querySelector('#dimensions')?.textContent)
+          await activate('#shuffle')
+        }
+        assert.deepEqual(failures,[])
+        await page.close()
+      }
+    } finally {await browser.close()}
+  }
+} finally {child.kill()}

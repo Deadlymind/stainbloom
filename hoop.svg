@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="none">
+<defs>
+  <linearGradient id="edge" x1="0" y1="0" x2=".75" y2="1">
+    <stop stop-color="#f7d7a9"/><stop offset=".35" stop-color="#9e5f32"/><stop offset=".6" stop-color="#ac7145"/><stop offset=".86" stop-color="#743c22"/><stop offset="1" stop-color="#c78f52"/>
+  </linearGradient>
+  <linearGradient id="wood" x1=".2" y1="0" x2=".7" y2="1">
+    <stop stop-color="#f4d09c"/><stop offset=".18" stop-color="#dfa567"/><stop offset=".48" stop-color="#fbd49d"/><stop offset=".7" stop-color="#cc8c52"/><stop offset=".96" stop-color="#f0b977"/><stop offset="1" stop-color="#e5a367"/>
+  </linearGradient>
+  <linearGradient id="gold">
+    <stop stop-color="#7e4724"/><stop offset=".16" stop-color="#c88e42"/><stop offset=".35" stop-color="#ffdf8a"/><stop offset=".44" stop-color="#fff7d3"/><stop offset=".54" stop-color="#e9ba66"/><stop offset=".95" stop-color="#8c4f22"/><stop offset="1" stop-color="#d6a253"/>
+  </linearGradient>
+  <linearGradient id="pin" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#81502b"/><stop offset=".28" stop-color="#ece1cd"/><stop offset=".5" stop-color="#d2ab70"/><stop offset=".75" stop-color="#915223"/><stop offset="1" stop-color="#623618"/>
+  </linearGradient>
+  <path id="brace" d="M411 86L460 80V22Q460 11 470 11H485V82Q485 98 466 100L411 106Z"/>
+  <g id="arm">
+    <use href="#brace" fill="url(#gold)" stroke="#81502b" stroke-width="1.6"/>
+    <path d="M480 13V85Q480 95 466 97L413 103" stroke="#fff6c7" stroke-width="1.8"/>
+    <circle cx="429" cy="93" r="8" fill="url(#pin)" stroke="#805331" stroke-width="1.2"/>
+    <path d="M426 97L433 88" stroke="#725130" stroke-width="2"/>
+  </g>
+</defs>
+<circle cx="500" cy="524" r="440" stroke="url(#edge)" stroke-width="43"/>
+<circle cx="500" cy="516" r="440" stroke="#824518" stroke-width="40"/>
+<circle cx="500" cy="515" r="440" stroke="#ffefbf" stroke-width="37"/>
+<circle cx="500" cy="515" r="440" stroke="url(#wood)" stroke-width="33"/>
+<g stroke="#65340f" stroke-width="1" opacity=".3">
+  <circle cx="500" cy="514" r="428" stroke-dasharray="19 29 2 7 111 27 111 44"/>
+  <circle cx="500" cy="514" r="432" stroke-dasharray="24 9 21 2 119 135 411 4"/>
+  <circle cx="501" cy="516" r="445" stroke-dasharray="145 31 10 3 19 40 1 45"/>
+  <circle cx="498" cy="516" r="449" stroke-dasharray="88 113 90 3 42 121 24 13"/>
+  <circle cx="502" cy="514" r="452" stroke-dasharray="51 188 88 1 66 90 13 100"/>
+</g>
+<circle cx="500" cy="515" r="438" stroke="#92522c" stroke-width="3"/>
+<circle cx="500" cy="515" r="440" stroke="#fff2cc" stroke-width="2"/>
+<circle cx="500" cy="515" r="421" stroke="#603409" stroke-opacity=".34" stroke-width="7"/>
+<circle cx="500" cy="515" r="417" stroke="#593105" stroke-opacity=".16" stroke-width="6"/>
+<rect x="405" y="23" width="182" height="20" rx="8" fill="url(#pin)"/>
+<path d="M410 33H569" stroke="#593521" stroke-width="17" stroke-dasharray="1.5 4.5"/>
+<rect x="540" y="12" width="77" height="43" rx="6" stroke="#764a2e" stroke-width="1.5" fill="url(#pin)"/>
+<path d="M545 33H614" stroke="#583819" stroke-width="37" stroke-dasharray="1 4"/>
+<rect x="591" y="11" width="14" height="45" rx="4" fill="url(#pin)"/>
+<use href="#arm"/>
+<use href="#arm" transform="translate(1000) scale(-1 1)"/>
+</svg>

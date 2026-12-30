@@ -134,5 +134,13 @@ export const english={
   "palettes": "Colour sets",
   "paper": "Paper size",
   "close": "Close",
-  "closeCamera": "Close camera"
+  "closeCamera": "Close camera",
+  "cookie": "If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.",
+  "language": "Language",
+  "newDesign": "New design",
+  "classicDesign": "Classic design",
+  "nightMode": "Dark mode",
+  "dayMode": "Light mode",
+  "supplies": "Thread and paper",
+  "english": "English"
 }

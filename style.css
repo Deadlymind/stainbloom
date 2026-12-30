@@ -217,3 +217,25 @@ input[type=color] {min-width:44px}
 @media (scripting:none) {
   .panel,nav,.zoom,#compare,.files,.intro button {display:none}
 }
+
+/* The classic header keeps the original import buttons. */
+.choices,.switch,.language,[data-theme-toggle] {display:flex;align-items:center;justify-content:center}
+.choices {gap:3px}
+header .imports {margin-inline-start:auto}
+.switch,.language,[data-theme-toggle] {min-width:44px;min-height:44px;border-radius:9px;margin:0}
+.switch {gap:8px;text-decoration:none;font-size:.9rem;font-weight:600;padding-inline:12px}
+.language {position:relative}
+.language select {position:absolute;inset:0;opacity:0;width:44px;padding:0}
+.language:focus-within {outline:3px solid var(--red)}
+.switch:hover,.language:hover,[data-theme-toggle]:hover {color:var(--red)}
+[data-theme-toggle] {padding:0;border:0}
+[data-theme=dark] [data-icon=moon],html:not([data-theme=dark]) [data-icon=sun] {display:none}
+@media(max-width:1000px) {
+  .switch {padding:0}
+  .switch span {display:none}
+}
+@media(max-width:530px) {
+  :root:not([data-look=new]) .imports {order:3;flex-basis:100%}
+  :root:not([data-look=new]) #open {flex:1}
+}
+@media (prefers-reduced-motion:reduce) {* {scroll-behavior:auto}}

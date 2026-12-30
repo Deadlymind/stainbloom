@@ -52,26 +52,30 @@ try {
           await tab.waitForFunction(()=>document.querySelector('#view').dataset.mode==='design')
           await tab.evaluate(async()=>{await (await import('/src/draft.js')).draft()})
         }
-        await tab.goto(base+'?pseudo=1')
-        await tab.waitForFunction(()=>document.querySelector('#view')?.dataset.mode==='design')
-        assert.deepEqual(await tab.evaluate(audit),[])
-        await tab.goto(base+'404.html?pseudo=1')
-        await tab.waitForFunction(()=>document.title.startsWith('⟦'))
-        assert.deepEqual(await tab.evaluate(audit),[])
+        for(const look of ['classic','new']) {
+          await tab.goto(base+'?pseudo=1&look='+look)
+          await tab.waitForFunction(()=>document.querySelector('#view')?.dataset.mode==='design')
+          assert.deepEqual(await tab.evaluate(audit),[])
+          await tab.goto(base+'404.html?pseudo=1&look='+look)
+          await tab.waitForFunction(()=>document.title.startsWith('⟦'))
+          assert.deepEqual(await tab.evaluate(audit),[])
+        }
         assert.deepEqual(errors,[])
         await tab.close()
       }
-      for(const width of [390,360,1440]) {
-        console.log(engine.name(),width)
-        const mobile=width!==1440
-        const page=await browser.newPage({viewport:{width,height:mobile?844:960},hasTouch:mobile})
+      const screens=[[390,844],[360,740],[1440,900],[1024,768],[390,660],[320,568],[844,390]]
+      for(const [width,height] of screens) for(const look of ['classic','new']) {
+        console.log(engine.name(),width,height,look)
+        const mobile=width<=390 || height===390
+        const page=await browser.newPage({viewport:{width,height},hasTouch:mobile})
         const failures=[]
         page.on('pageerror',e=>failures.push(String(e)))
         page.on('console',message=>{if(message.type()==='error') failures.push(message.text())})
         page.setDefaultTimeout(12000)
-        await page.goto(base)
+        await page.goto(base+'?look='+look)
         await page.waitForFunction(()=>document.querySelector('#dimensions')?.textContent)
-        assert.equal(await page.evaluate(()=>document.body.scrollWidth),width)
+        assert.equal(await page.evaluate(()=>document.documentElement.dataset.look||'classic'),look)
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
         const activate=async selector=>mobile?page.tap(selector):page.click(selector)
         await activate('#compare')
         assert.match(await page.innerText('#compare'),/Show embroidery/)
@@ -136,6 +140,7 @@ try {
           await page.context().setOffline(true)
           await page.reload()
           await page.waitForFunction(()=>document.querySelector('#dimensions')?.textContent)
+          assert.equal(await page.evaluate(()=>document.documentElement.dataset.look||'classic'),look)
           await activate('#shuffle')
         }
         assert.deepEqual(failures,[])

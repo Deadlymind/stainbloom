@@ -26,6 +26,10 @@ For keyboard use, tab to the photo. Move the cursor with the arrow keys. Hold Sh
 
 The host receives requests for the static app files. The app makes no analytics calls and sends no photos, masks or patterns. The browser keeps one resized photo and its settings in IndexedDB. Clear draft & load example replaces it. Undo replacement restores the last replaced project in the current tab until you leave or replace it again. Save project writes a .stainbloom file containing the resized photo, marks and settings. Use Open project on another device. Storage can be unavailable or cleared, so keep the project file. After the first successful cache on localhost or HTTPS the app works offline. External footer links go to their named destinations when opened.
 
+The top bar switches between the original design and [the embroidery hoop](https://stainbloom.deadlymind.com/?look=new). Both read and update the same draft. A cookie remembers your choice for one year across Loadout apps. Switching back clears it. The new design follows your system colours until you choose light or dark. Uploaded photos keep the whole rectangular work area. The hoop frames the generated example only.
+
+The new design uses [Bricolage Grotesque](fonts/bricolage-grotesque.OFL.txt), included under the SIL Open Font License. All app assets are local.
+
 ## Proof and limits
 
 Local Chrome measurements from [the proof](test/proof.js) are shown below.
@@ -42,6 +46,6 @@ The image tests fit the rim from noisy pixels after a slightly off-centre tap. T
 
 The ellipse fit corrects local foreshortening. A single coin cannot determine arbitrary camera perspective. The perspective simulation uses a thin coin, small mark separation and a well-resolved zoomed image. Close-ups, coin thickness, fabric folds, glare, low contrast and excessive tilt can change the scale. The on-screen size estimates the envelope of the pattern's curves. Details outside the photo can extend beyond the preview and are included in the PDF. Screen colours and hex codes are guides when choosing thread.
 
-[Publish](.github/workflows/publish.yml) runs the proof in Chromium, checks the app in Chromium, Firefox and WebKit at 360, 390 and 1440 pixels and packages the static files as the live release. The browser test dependency is used in CI only. A local Chrome check used a synthetic PNG, measured a 144 px coin at 143.75 px on the width control and reopened the draft offline.
+[Check next](.github/workflows/check.yml) runs the proof in Chromium, checks both designs in Chromium, Firefox and WebKit at seven viewport sizes and verifies the production routing with Caddy. [Publish](.github/workflows/publish.yml) also packages the static files as the live release. The browser test dependency is used in CI only. A local Chrome check used a synthetic PNG, measured a 144 px coin at 143.75 px on the width control and reopened the draft offline.
 
 Not tested on a real shirt, a real phone camera or a physical printer. Check the line with a ruler, place the print on the shirt, confirm full coverage and test thread colours in daylight before sewing.

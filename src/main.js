@@ -7,6 +7,7 @@ import {example,embroider,icon,flowerIcon} from './art.js'
 import {draft} from './draft.js'
 import {lengths,patchFor} from './supplies.js'
 import {pack,unpack} from './work.js'
+import {mountFrame,modern} from './frame.mjs'
 
 const $=id=>document.getElementById(id)
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
@@ -14,8 +15,8 @@ const canvas=()=>document.createElement('canvas')
 const viewLayer=canvas(), stitched=canvas(), marked=canvas()
 let state,image,w,h, paths=[], motifs=[], tool='select', before=false, history=[]
 let zoom=1,focus,scale,ox,oy,cursor,drag, painting=false,markLayer
-let opening=0, previousWork, patch, shopping
-let unsaved=false,pending=0,guard
+let opening=0, previousWork, patch, shopping, fitsHoop=false
+let unsaved=false,pending=0,guard,lastWrite
 const patchLabel=()=>t('patch',{width:patch.w,height:patch.h})
 
 $('app').inert=true
@@ -54,7 +55,7 @@ function warn(message='') {
 }
 function save(newPhoto=false) {
   pending++
-  draft(state,newPhoto?image:null,guard).then(()=>{
+  lastWrite=draft(state,newPhoto?image:null,guard).then(()=>{
     unsaved=false
     $('saveError').hidden=true
   }).catch(error=>{
@@ -128,9 +129,12 @@ function update() {
 function dimensions() {
   const map=toMillimetres(state.coin,+state.diameter)
   let l=Infinity,r=-Infinity,top=Infinity,b=-Infinity, clipped=false
+  const inside=(x,y)=>Math.hypot(x-w/2,y-h/2)<w*.488
+  fitsHoop=w===1160 && h===900 && (!patch || patch.corners.every(([x,y])=>inside(x,y)))
   for (const {path} of paths) for (const [, ...coords] of path) {
     for (let i=0;i<coords.length;i+=2) {
       if(coords[i]<0 || coords[i+1]<0 || coords[i]>w || coords[i+1]>h) clipped=true
+      if(fitsHoop && !inside(coords[i],coords[i+1])) fitsHoop=false
       const [x,y]=map(coords[i],coords[i+1])
       l=Math.min(l,x); r=Math.max(r,x); top=Math.min(top,y); b=Math.max(b,y)
     }
@@ -186,6 +190,8 @@ function fitCanvas() {
 }
 function paint() {
   if(!image) return
+  const round=modern && state.example && state.mode==='design' && zoom===1 && fitsHoop
+  if(modern) $('mount').classList.toggle('round',!!round)
   const cw=view.width,ch=view.height
   scale=Math.min(cw/w,ch/h)*zoom
   const offset=(len,size,at)=>size*scale<len?(len-size*scale)/2:clamp(len/2-at*scale,len-size*scale,0)
@@ -193,6 +199,15 @@ function paint() {
   ctx.setTransform(1,0,0,1,0,0)
   ctx.clearRect(0,0,cw,ch)
   ctx.setTransform(scale,0,0,scale,ox,oy)
+  if(round) {
+    ctx.save()
+    ctx.scale(1,-1)
+    ctx.drawImage(viewLayer,0,0)
+    // Follow the diagonal of the fabric seam as it leaves the photo.
+    ctx.transform(1,0,.77,1,.77*h,0)
+    ctx.drawImage(viewLayer,0,-2*h)
+    ctx.restore()
+  }
   ctx.drawImage(viewLayer,0,0)
   if (state.mode==='design' && !before) {
     if(patch) {
@@ -497,4 +512,11 @@ $('preview').remove()
 $('app').inert=false
 new ResizeObserver(fitCanvas).observe(view)
 fitCanvas()
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>warn(tips.offline))
+mountFrame(tips,{languages:{en:tips.english},pending:()=>unsaved||pending>0})
+document.querySelector('[data-switch]').addEventListener('click',async e=>{
+  if(!pending || unsaved || e.ctrlKey || e.metaKey) return
+  e.preventDefault()
+  const href=e.currentTarget.href
+  await lastWrite
+  if(!unsaved) location.assign(href)
+})

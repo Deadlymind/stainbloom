@@ -59,6 +59,15 @@ html[dir=rtl] #palettes span+span {margin-left:0;margin-inline-start:-8%}
 html[dir=rtl] #paper {direction:ltr}
 html[dir=rtl]:not([data-look=new]) :is(#compare,#kind) {left:auto;right:18px}
 html[dir=rtl]:not([data-look=new]) .zoom {right:auto;left:18px}
+/* Keep the single-word Cyrillic headings clear of the close button and
+   leave room for wider system fonts when the dialog scrolls. */
+@media (max-width:600px){
+  html:is(:lang(ru),:lang(uk)) #policyTitle {
+    clear:both;
+    padding-block-start:10px;
+    font-size:clamp(18px,5.625vw,33px);
+  }
+}
 @media (max-width:780px){
   html[dir=rtl]:not([data-look=new]) :is(#compare,#kind) {right:9px}
   html[dir=rtl]:not([data-look=new]) .zoom {left:9px}

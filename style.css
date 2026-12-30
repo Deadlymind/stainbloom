@@ -209,3 +209,11 @@ input[type=color] {min-width:44px}
   .brand {flex-wrap:nowrap}
   #open {min-width:0}
 }
+.skip {position:absolute;inset-inline-start:12px;top:-10em;padding:12px 20px;z-index:4;background:var(--paper)}
+.skip:focus {top:8px}
+#preview {display:block;width:100%;height:auto}
+#view:not([data-mode]) {display:none}
+.missing a {display:inline-block;padding:12px}
+@media (scripting:none) {
+  .panel,nav,.zoom,#compare,.files,.intro button {display:none}
+}

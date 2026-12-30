@@ -3,14 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>StainBloom • 404</title>
+  <title data-text="missingTitle">StainBloom · 404</title>
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <main class="missing"><h1>404</h1><a href="/">StainBloom</a></main>
-  <script type="module">import {missing} from "/src/en.js"
-    document.querySelector("main").innerHTML=missing
+  <main class="missing">
+    <img width="56" src="/icon.svg" alt="">
+    <h1 data-text="missing">404 · Page missing</h1>
+    <a href="/" data-text="home">Open StainBloom</a>
+  </main>
+  <script type="module">import {translate} from "/src/words.js"
+    translate()
   </script>
 </body>
 </html>

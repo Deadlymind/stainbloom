@@ -1,4 +1,4 @@
-import {ui,inks,palettes,styleNames,tips,pdfLabels} from './en.js'
+import {t,translate,sheet,inks,palettes,styleNames,tips,pdfLabels} from './words.js'
 import {findCoin,toMillimetres} from './coin.js'
 import {design,place} from './flowers.js'
 import {pdf} from './pdf.js'
@@ -16,17 +16,37 @@ let state,image,w,h, paths=[], motifs=[], tool='select', before=false, history=[
 let zoom=1,focus,scale,ox,oy,cursor,drag, painting=false,markLayer
 let opening=0, previousWork, patch, shopping
 let unsaved=false,pending=0,guard
-const number=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:1})
-const format=(s,vars)=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k])
-const patchLabel=()=>format(tips.patch,{width:number.format(patch.w),height:number.format(patch.h)})
+const patchLabel=()=>t('patch',{width:patch.w,height:patch.h})
 
 $('app').inert=true
-$('app').innerHTML=ui
+translate()
 for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.dataset.icon)
-$('styles').innerHTML=styleNames.map((name,i)=>'<button>'+flowerIcon(i)+name+'</button>').join('')
-$('palettes').innerHTML=palettes.map(([name,...colours])=>'<button title="'+name+'" aria-label="'+name+'">'+
-  colours.map(colour=>'<span style="background:'+colour+'"></span>').join('')+'</button>').join('')
-$('inks').innerHTML=inks.map(name=>'<input type="color" title="'+name+'" aria-label="'+name+'">').join('')
+function named(tag,name) {
+  const el=document.createElement(tag)
+  el.title=name
+  el.setAttribute('aria-label',name)
+  return el
+}
+styleNames.forEach((name,i)=>{
+  const button=document.createElement('button')
+  button.innerHTML=flowerIcon(i)
+  button.append(name)
+  $('styles').append(button)
+})
+for(const [name,...colours] of palettes) {
+  const button=named('button',name)
+  for(const colour of colours) {
+    const chip=document.createElement('span')
+    chip.style.backgroundColor=colour
+    button.append(chip)
+  }
+  $('palettes').append(button)
+}
+for(const name of inks) {
+  const input=named('input',name)
+  input.type='color'
+  $('inks').append(input)
+}
 const view=$('view'), ctx=view.getContext('2d')
 function warn(message='') {
   $('error').hidden=!message
@@ -107,15 +127,15 @@ function update() {
 
 function dimensions() {
   const map=toMillimetres(state.coin,+state.diameter)
-  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity, clipped=false
+  let l=Infinity,r=-Infinity,top=Infinity,b=-Infinity, clipped=false
   for (const {path} of paths) for (const [, ...coords] of path) {
     for (let i=0;i<coords.length;i+=2) {
       if(coords[i]<0 || coords[i+1]<0 || coords[i]>w || coords[i+1]>h) clipped=true
       const [x,y]=map(coords[i],coords[i+1])
-      l=Math.min(l,x); r=Math.max(r,x); t=Math.min(t,y); b=Math.max(b,y)
+      l=Math.min(l,x); r=Math.max(r,x); top=Math.min(top,y); b=Math.max(b,y)
     }
   }
-  $('dimensions').textContent='≈ '+Math.ceil(r-l)+' × '+Math.ceil(b-t)+' mm'
+  $('dimensions').textContent=t('dimensions',{width:Math.ceil(r-l),height:Math.ceil(b-top)})
   $('edge').hidden=!clipped
 }
 
@@ -126,11 +146,11 @@ function redraw(rearrange=false) {
   patch=state.hole?patchFor(state.mask,w,state.coin,+state.diameter):null
   $('patchHint').hidden=!patch
   $('patchHint').textContent=patch?patchLabel():''
-  shopping=lengths(paths,state.coin,+state.diameter).map(n=>format(tips.metres,{amount:number.format(n)}))
+  shopping=lengths(paths,state.coin,+state.diameter).map(amount=>t('metres',{amount}))
   $('shop').replaceChildren(...state.colours.map((colour,index)=>{
     const row=document.createElement('li')
     row.style.setProperty('--colour',colour)
-    row.textContent=format(tips.length,{colour:colour.toUpperCase(),length:shopping[index]})
+    row.textContent=t('length',{colour:colour.toUpperCase(),length:shopping[index]})
     return row
   }))
   dimensions()
@@ -357,7 +377,7 @@ Array.from($('inks').children).forEach((el,i)=>el.oninput=()=>{
 })
 $('shuffle').onclick=()=>{
   change({seed:state.seed+1})
-  $('status').textContent=tips.seed+' '+state.seed
+  $('status').textContent=t('seed',{number:state.seed})
 }
 $('paper').onchange=()=>{state.paper=$('paper').value;save()}
 $('hole').onchange=()=>change({hole:$('hole').checked})
@@ -375,8 +395,8 @@ $('download').onclick=()=>{
   if(!validCoin()) return mode('coin')
   try {
     const labels=[...pdfLabels,state.mirror?tips.mirror:tips.plain,patch?patchLabel():'']
-    const body=pdf(paths,state.coin,+state.diameter,state.paper,state.colours,labels,{mirror:state.mirror,patch,shopping})
-    download(new Blob([body],{type:'application/pdf'}),'StainBloom-'+state.paper+'.pdf')
+    const body=pdf(paths,state.coin,+state.diameter,state.paper,state.colours,labels,{mirror:state.mirror,patch,shopping,sheet})
+    download(new Blob([body],{type:'application/pdf'}),t('pdfName',{paper:state.paper}))
   } catch {warn(tips.large)}
 }
 function demo() {
@@ -402,7 +422,7 @@ $('restore').onclick=()=>{
   save(true)
 }
 $('open').onclick=()=>$('file').click()
-$('exportWork').onclick=()=>download(pack(image,state),'StainBloom.stainbloom')
+$('exportWork').onclick=()=>download(pack(image,state),t('projectName'))
 $('importWork').onclick=()=>$('project').click()
 $('project').onchange=async()=>{
   const file=$('project').files?.[0]
@@ -473,6 +493,7 @@ const stored=await draft().catch(()=>({}))
 guard={revision:stored.revision}
 if(stored.image && stored.record) setPicture(stored.image,stored.record)
 else demo()
+$('preview').remove()
 $('app').inert=false
 new ResizeObserver(fitCanvas).observe(view)
 fitCanvas()

@@ -1,6 +1,6 @@
-const cache='stainbloom-v3'
+const cache='stainbloom-v4'
 const files=['./','./index.html','./404.html','./icon.svg','./style.css','./preview.webp','./app.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',
-  ...['art','coin','draft','en','flowers','main','pdf','photo','work','supplies'].map(name=>'./src/'+name+'.js')]
+  ...['art','coin','draft','en','flowers','main','pdf','photo','work','supplies','palettes','words'].map(name=>'./src/'+name+'.js')]
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   for(const name of await caches.keys()) if(name.startsWith('stainbloom-') && name!==cache) await caches.delete(name)

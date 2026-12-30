@@ -3,8 +3,15 @@ import {spawn} from 'node:child_process'
 import {readFile} from 'node:fs/promises'
 import {setTimeout as delay} from 'node:timers/promises'
 import {chromium,firefox,webkit} from 'playwright'
+import {audit} from './pseudo.js'
 
 const base='http://127.0.0.1:4407/'
+// The public static server deliberately excludes tests from its routes.
+const modules={}
+for(const test of ['proof','features','regress']){
+  const source=(await readFile(new URL(test+'.js',import.meta.url),'utf8')).replaceAll('../src/',base+'src/')
+  modules[test]='data:text/javascript;base64,'+Buffer.from(source).toString('base64')
+}
 const child=spawn(process.execPath,['tools/serve.mjs'],{stdio:'inherit'})
 try {
   for (let i=0;i<70;i++) {
@@ -16,12 +23,15 @@ try {
     try {
       if(engine===chromium) {
         const tab=await browser.newPage()
+        const errors=[]
+        tab.on('pageerror',e=>errors.push(String(e)))
+        const invoke=(test,fn)=>tab.evaluate(async ([src,name])=>(await import(src))[name](),[modules[test],fn])
         await tab.goto(base)
-        console.log('Proof',await tab.evaluate(async()=> (await import('/test/proof.js')).proof()))
-        const flags=await tab.evaluate(async()=> (await import('/test/features.js')).features())
+        console.log('Proof',await invoke('proof','proof'))
+        const flags=await invoke('features','features')
         console.log('New features',flags)
         assert.ok(Object.values(flags).every(Boolean))
-        const run=fn=>tab.evaluate(async name=>(await import('/test/regress.js'))[name](),fn)
+        const run=fn=>invoke('regress',fn)
         for(const width of [390,320]) {
           await tab.setViewportSize({width,height:660})
           const ready=async()=>{
@@ -42,6 +52,13 @@ try {
           await tab.waitForFunction(()=>document.querySelector('#view').dataset.mode==='design')
           await tab.evaluate(async()=>{await (await import('/src/draft.js')).draft()})
         }
+        await tab.goto(base+'?pseudo=1')
+        await tab.waitForFunction(()=>document.querySelector('#view')?.dataset.mode==='design')
+        assert.deepEqual(await tab.evaluate(audit),[])
+        await tab.goto(base+'404.html?pseudo=1')
+        await tab.waitForFunction(()=>document.title.startsWith('⟦'))
+        assert.deepEqual(await tab.evaluate(audit),[])
+        assert.deepEqual(errors,[])
         await tab.close()
       }
       for(const width of [390,360,1440]) {

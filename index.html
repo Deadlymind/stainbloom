@@ -4,40 +4,155 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#faf7ef">
-  <title>StainBloom</title>
-  <meta name="description" content="Turn a stain into embroidery.">
+  <title data-text="name">StainBloom</title>
+  <meta name="description" data-content="tagline" content="Turn a stain into embroidery.">
   <link rel="canonical" href="https://stainbloom.deadlymind.com/">
   <link rel="manifest" href="./app.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="StainBloom">
+  <meta property="og:title" data-content="name" content="StainBloom">
   <meta property="og:url" content="https://stainbloom.deadlymind.com/">
-  <meta property="og:description" content="Turn a stain into embroidery.">
+  <meta property="og:description" data-content="tagline" content="Turn a stain into embroidery.">
   <meta property="og:image" content="https://stainbloom.deadlymind.com/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Red and pink embroidery on blue cloth">
+  <meta property="og:image:alt" data-content="sampleAlt" content="Red and pink embroidery on blue cloth">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="StainBloom">
-  <meta name="twitter:description" content="Turn a stain into embroidery.">
+  <meta name="twitter:title" data-content="name" content="StainBloom">
+  <meta name="twitter:description" data-content="tagline" content="Turn a stain into embroidery.">
   <meta name="twitter:image" content="https://stainbloom.deadlymind.com/share.jpg">
-  <meta name="twitter:image:alt" content="Red and pink embroidery on blue cloth">
+  <meta name="twitter:image:alt" data-content="sampleAlt" content="Red and pink embroidery on blue cloth">
   <link rel="icon" href="./icon.svg">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <div id="app">
-    <header>
-      <div class="brand"><img src="./icon.svg" alt=""><h1>Stain<span>Bloom</span></h1></div>
-      <div class="imports"><button disabled>Choose photo</button></div>
-    </header>
-    <main>
-      <div class="intro"><p>Turn a stain into embroidery.</p><button class="link" disabled>How it works</button></div>
-      <div class="studio">
-        <section class="viewer"><img class="frame" width="1160" height="900" src="./preview.webp" alt="Red and pink embroidery on blue cloth"></section>
-        <section class="panel"><h2>Your pattern</h2><noscript>Enable JavaScript to make your own pattern.</noscript></section>
+<a class="skip" href="#view"><span data-text="skip">Skip to the photo</span></a>
+<header>
+  <div class="brand"><img src="./icon.svg" alt=""><h1 data-text="name">StainBloom</h1></div>
+  <div class="imports">
+    <button type="button" id="camera" data-label="cameraTitle" aria-label="Take a photo" data-title="cameraTitle" title="Take a photo"><i data-icon="camera"></i></button>
+    <button type="button" class="primary" id="open"><i data-icon="photo"></i><span data-text="choosePhoto">Choose photo</span></button>
+    <input hidden type="file" id="file" accept="image/jpeg,image/png,image/webp">
+  </div>
+</header>
+<main>
+  <div class="intro"><p><span data-text="tagline">Turn a stain into embroidery.</span></p><button class="link" id="how"><span data-text="how">How it works</span></button></div>
+  <p role="alert" id="error" hidden></p>
+  <p role="alert" id="saveError" hidden></p>
+  <button id="restore" hidden><i data-icon="undo"></i><span data-text="undoReplacement">Undo replacement</span></button>
+  <noscript data-text="noScript">Enable JavaScript to make your own pattern.</noscript>
+  <div class="studio">
+    <section class="viewer" data-label="workspace" aria-label="Work area">
+      <div class="frame">
+        <img id="preview" src="./preview.webp" width="1160" height="900" data-alt="sampleAlt" alt="Red and pink embroidery on blue cloth">
+        <canvas id="view" tabindex="0" role="application" data-label="canvas" aria-label="Photo and embroidery" aria-describedby="keys"></canvas>
+        <span id="kind"><span data-text="example">Generated example</span></span>
+        <button type="button" id="compare"><i data-icon="compare"></i><span><span data-text="before">Show stain</span></span></button>
+        <div class="zoom">
+          <button type="button" id="out" data-label="zoomOut" aria-label="Zoom out">−</button>
+          <button type="button" id="fit" data-label="fit" aria-label="Fit photo"><i data-icon="fit"></i></button>
+          <button type="button" id="in" data-label="zoomIn" aria-label="Zoom in">+</button>
+        </div>
       </div>
-    </main>
+      <nav data-label="navigation" aria-label="Pattern steps">
+        <button id="goCoin"><i data-icon="coin"></i><span data-text="coin">Coin</span></button>
+        <button id="goStain"><i data-icon="edit"></i><span data-text="stain">Stain</span></button>
+        <button id="goDesign"><i data-icon="flower"></i><span data-text="pattern">Pattern</span></button>
+      </nav>
+    </section>
+    <section class="panel" aria-labelledby="heading">
+      <h2 id="heading"><span data-text="step3">Your pattern</span></h2>
+      <div id="coinPanel" hidden>
+        <p><span data-text="coinDetail">Tap the centre of the coin. The ring should touch its outer edge.</span></p>
+        <label for="diameter"><span data-text="diameter">Real diameter in mm</span></label>
+        <input type="number" id="diameter" min="5" max="60" step=".01" inputmode="decimal" data-placeholder="diameterHint" placeholder="Enter 5 to 60" required>
+        <label for="width"><span data-text="widthLabel">Adjust ring width</span></label>
+        <input id="width" type="range" min="16" step=".25">
+        <p id="coinHint" role="status"></p>
+        <button class="primary wide" id="next"><span data-text="next">Mark stain</span><i data-icon="arrow"></i></button>
+      </div>
+      <div id="stainPanel" hidden>
+        <p><span data-text="marking">Tap inside the stain. Cover each stray spot with Add, or trim the edge with Erase.</span></p>
+        <div class="seg" data-label="tools" aria-label="Marking tool" role="group">
+          <button id="select"><span data-text="select">Find edge</span></button><button id="add"><span data-text="add">Add</span></button><button id="erase"><span data-text="erase">Erase</span></button>
+        </div>
+        <div id="brushRow"><label for="brush"><span data-text="brush">Brush size</span></label>
+        <input type="range" id="brush" min="1" max="35" value="8"></div>
+        <div class="actions">
+          <button id="undo"><i data-icon="undo"></i><span data-text="undo">Undo</span></button>
+          <button id="clear"><span data-text="clear">Clear marks</span></button>
+        </div>
+        <button class="primary wide" id="make"><span data-text="make">See pattern</span><i data-icon="arrow"></i></button>
+      </div>
+      <div id="designPanel">
+        <p id="dimensions"></p>
+        <p id="edge" role="status" hidden><span data-text="edge">Some stitches may extend outside the photo. The PDF includes the whole pattern.</span></p>
+        <h3><span data-text="motif">Motif</span></h3>
+        <div id="styles" role="group" data-label="motif" aria-label="Motif"></div>
+        <h3><span data-text="thread">Thread colours</span></h3>
+        <div id="palettes" role="group" data-label="palettes" aria-label="Colour sets"></div>
+        <details><summary><span data-text="mix">Mix your own colours</span></summary><div id="inks"></div></details>
+        <button id="shuffle" class="wide"><i data-icon="shuffle"></i><span data-text="shuffle">Another one</span></button>
+        <details id="shopping"><summary><span data-text="shopping">Thread shopping list</span></summary>
+          <ul id="shop"></ul>
+          <p class="fine"><span data-text="shoppingHint">Rough lengths of six-strand floss, including 25% extra. Sew with two strands. Dense stitches and knots may use more.</span></p>
+        </details>
+        <label class="option"><input id="hole" type="checkbox"><span data-text="hole">Add a patch for a hole</span></label>
+        <p id="patchHint" hidden></p>
+        <label class="option"><input id="mirror" type="checkbox"><span data-text="mirrorLabel">Mirror PDF for iron-on pens</span></label>
+        <div class="print">
+          <select data-label="paper" aria-label="Paper size" id="paper"><option value="A4" data-text="paperA4">A4</option><option value="Letter" data-text="paperLetter">Letter</option></select>
+          <button id="download" class="primary"><i data-icon="download"></i><span data-text="download">Save PDF</span></button>
+        </div>
+        <p class="fine"><span data-text="printHelp">Print at 100%. Check the 5 cm line with a ruler. The PDF includes a stitch guide.</span></p>
+      </div>
+      <span id="status" class="sr" role="status"></span>
+    </section>
+  </div>
+  <div class="files">
+    <button id="exportWork"><span data-text="exportWork">Save project</span></button>
+    <button id="importWork"><span data-text="importWork">Open project</span></button>
+    <input hidden type="file" id="project" accept=".stainbloom">
+    <button class="link" id="reset"><span data-text="reset">Clear draft &amp; load example</span></button>
+  </div>
+</main>
+<footer>
+  <p><span data-text="local">Photos stay in this browser. Project files include your resized photo.</span></p>
+  <div><button class="link" id="privacy"><span data-text="privacy">Privacy</span></button>
+  <a href="https://github.com/Deadlymind/stainbloom"><span data-text="github">GitHub</span></a>
+  <a href="https://deadlymind.com/en/loadout"><span data-text="loadout">Loadout</span></a></div>
+</footer>
+<dialog id="policy" aria-labelledby="policyTitle">
+  <form method="dialog"><button data-label="close" aria-label="Close" class="close">×</button></form>
+  <h2 id="policyTitle"><span data-text="privacy">Privacy</span></h2>
+  <p><span data-text="privacyDetail">The host receives requests for app files. Photos, patterns and marks stay on your device. This browser keeps one draft. Clear it by loading the example. Undo is available in this tab until you leave or replace the photo again.</span></p>
+  <p><span data-text="privacyLinks">Project files contain the resized photo and your edits. Opening GitHub or Loadout sends a request to that site.</span></p>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog"><button data-label="close" aria-label="Close" class="close">×</button></form>
+  <h2 id="guideTitle"><span data-text="guide">From spot to stitch</span></h2>
+  <h3><span data-text="first">1. Take the photo</span></h3>
+  <p><span data-text="photoDetail">Lay the cloth flat. Put a round coin right beside the stain and centre the pair in even light. Shoot straight down. For less distortion, step back about 1.6 m and zoom in. Keep the whole coin clear and large.</span></p>
+  <h3><span data-text="second">2. Set the scale</span></h3>
+  <p><span data-text="scaleDetail">Tap the coin, check the ring and enter its measured diameter. Tilt correction is approximate. Folds, close-ups and a coin far from the stain can change the size.</span></p>
+  <h3><span data-text="third">3. Cover the stain</span></h3>
+  <p><span data-text="stainDetail">Tap inside the stain, then paint missing areas and erase mistakes. Zoom centres on the last tap. In Pattern, drag to pan.</span></p>
+  <p id="keys"><span data-text="instruction">Use arrow keys to move. Hold Shift for larger steps. Press Space to mark. Hold Space and move to paint.</span></p>
+  <h3><span data-text="fourth">4. Sew the pattern</span></h3>
+  <p><span data-text="printDetail">Print the PDF at actual size. Tape tiled sheets together at the dotted lines. Check the scale and coverage on your shirt, then trace the visible outlines onto fabric or wash-away stabiliser.</span></p>
+  <p><span data-text="threadDetail">Use two strands of embroidery floss. Work leaves and stems first. Fill each petal densely, then add the centres.</span></p>
+  <p><span data-text="holeDetail">For holes, mark the whole worn area. Cut the dashed patch from similar fabric with the same stretch. Baste it to the back, then sew through both layers.</span></p>
+  <p><span data-text="transferDetail">For iron-on pens, mirror the PDF before printing. Trace on transfer paper and place it face down on the cloth.</span></p>
+</dialog>
+<dialog id="capture" aria-labelledby="captureTitle">
+  <form method="dialog"><button class="close" data-label="closeCamera" aria-label="Close camera">×</button></form>
+  <h2 id="captureTitle"><span data-text="cameraTitle">Take a photo</span></h2>
+  <p><span data-text="cameraDetail">Centre the coin next to the stain on flat cloth. Step back and zoom in. Keep the camera parallel to the cloth.</span></p>
+  <p id="wait"><span data-text="soon">Waiting for camera access…</span></p>
+  <video muted playsinline autoplay></video>
+  <button id="snap" class="primary wide" disabled><i data-icon="camera"></i><span data-text="snap">Take photo</span></button>
+</dialog>
   </div>
   <script type="module" src="./src/main.js"></script>
 </body>

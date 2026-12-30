@@ -54,8 +54,11 @@ function warn(message='') {
   $('error').textContent=message
 }
 function save(newPhoto=false) {
+  return saveDraft(state,newPhoto?image:null)
+}
+function saveDraft(record,photo) {
   pending++
-  lastWrite=draft(state,newPhoto?image:null,guard).then(()=>{
+  lastWrite=draft(record,photo,guard).then(()=>{
     unsaved=false
     $('saveError').hidden=true
   }).catch(error=>{
@@ -63,6 +66,7 @@ function save(newPhoto=false) {
     $('saveError').hidden=false
     $('saveError').textContent=error.message==='conflict'?tips.conflict:tips.storage
   }).finally(()=>pending--)
+  return lastWrite
 }
 function validCoin() {
   return state.coin && state.diameter>=5 && state.diameter<=60 && $('diameter').validity.valid
@@ -451,8 +455,16 @@ $('project').onchange=async()=>{
   try {
     const project=await unpack(file)
     if(seq!==opening) return
-    setPicture(project.image,project.state)
-    save(true)
+    // Keep the existing project on screen until the replacement transaction
+    // commits. If storage fails, open in memory with the save warning visible.
+    $('app').inert=true
+    try {
+      await lastWrite
+      await saveDraft(project.state,project.image)
+      setPicture(project.image,project.state)
+    } finally {
+      $('app').inert=false
+    }
     view.focus()
   } catch {if(seq===opening) warn(tips.work)}
 }

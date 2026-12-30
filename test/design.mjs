@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium,firefox,webkit} from 'playwright';
 import {readFileSync} from 'node:fs';
+import {watchImport,storedProject} from './import.mjs';
 
 const home='https://stainbloom.deadlymind.com/';
 const other='https://another-app.deadlymind.com/';
@@ -34,6 +35,7 @@ for(const engine of [chromium,firefox,webkit]){
         await page.locator('#hole').check()
         await page.selectOption('#paper','Letter')
         const check=async()=>{
+          assert(await page.isHidden('#saveError'))
           assert.equal(await page.inputValue('#paper'),'Letter')
           assert(await page.isChecked('#mirror'))
           assert(await page.isChecked('#hole'))
@@ -65,12 +67,20 @@ for(const engine of [chromium,firefox,webkit]){
         await page.click('#exportWork')
         const project=readFileSync(await (await backup).path())
         await page.click('#reset')
+        await page.evaluate(watchImport)
         await page.setInputFiles('#project',{name:'repair.stainbloom',mimeType:'application/octet-stream',buffer:project})
         await page.waitForFunction(()=>document.getElementById('mirror').checked)
+        assert.deepEqual(await page.evaluate(()=>window.atCommit),{paper:'A4',mirror:false},'Import shown before save completed')
         await check()
+        const saved=await page.evaluate(storedProject)
+        const {revision,...settings}=saved
+        assert(Number.isInteger(revision) && revision>=2)
+        assert.deepEqual(settings,{paper:'Letter',style:4,mirror:true,hole:true,
+          pixels:1160*900,mask:1160*900})
         await page.setInputFiles('#project',{name:'truncated.stainbloom',mimeType:'application/octet-stream',buffer:project.subarray(0,120)})
         await page.waitForSelector('#error')
         await check()
+        assert.deepEqual(await page.evaluate(storedProject),saved,'Damaged file modified the saved draft')
         const caches=await page.evaluate(async()=>{
           const pages=await Promise.all(['/','/?look=new'].map(async path=>(await window.caches.match(path)).text()));
           return pages.map(page=>page.includes('data-look="new"'));
@@ -78,6 +88,7 @@ for(const engine of [chromium,firefox,webkit]){
         assert.deepEqual(caches,[false,true]);
         await ctx.setOffline(true);
         await page.reload();await ready('new');await check();
+        assert.deepEqual(await page.evaluate(storedProject),saved,'Offline reload changed the saved draft')
         await switchTo('classic');await switchTo('new');
         await ctx.setOffline(false);
         await switchTo('classic');
@@ -92,6 +103,8 @@ for(const engine of [chromium,firefox,webkit]){
       } catch (error) {
         console.log(engine.name(),width,await ctx.pages()[0]?.evaluate(async()=>({
           url:location.href,body:document.body.innerText.slice(0,260),cookie:document.cookie,
+          paper:document.querySelector('#paper')?.value,mirror:document.querySelector('#mirror')?.checked,
+          problem:document.querySelector('#saveError')?.innerText,beforeImport:window.atCommit,
           sw:(await navigator.serviceWorker.getRegistrations()).map(r=>r.active?.state||r.installing?.state),keys:await caches.keys()
         })).catch(()=>null));
         throw error;

@@ -30,6 +30,14 @@ The top bar switches between the original design and [the embroidery hoop](https
 
 The new design uses [Bricolage Grotesque](fonts/bricolage-grotesque.OFL.txt), included under the SIL Open Font License. All app assets are local.
 
+## Languages
+
+The globe lets you choose among 20 languages without losing the photo, marks, undo history or print options. The app checks the address first (for example `?lang=ja`), then your saved choice, then your browser languages. It uses English if none match or the language file takes more than 800 ms to arrive. After a successful visit and offline setup, you can use your chosen language and English offline.
+
+Arabic and Urdu use a right-to-left layout. The canvas and the measurements keep their physical orientation. The PDF uses 300 dpi images for translated captions so connected letters keep their shape on another device. The stitching paths and ruler line stay in vector format.
+
+Run `node test/locale.mjs` to check language selection and sheet counts. The release workflow builds each language's pages and search metadata with [tools/pages.mjs](tools/pages.mjs). Local development uses the same language files directly.
+
 ## Proof and limits
 
 Local Chrome measurements from [the proof](test/proof.js) are shown below.

@@ -26,7 +26,7 @@ jobs:
 
       - name: Check every script
         run: |
-          find src test tools sw.js -name '*.js' -o -name '*.mjs' | while read -r file; do
+          find src test tools sw.js language-start.js -name '*.js' -o -name '*.mjs' | while read -r file; do
             node --input-type=module --check < "$file" || { echo "Broken: $file"; exit 1; }
           done
 
@@ -35,13 +35,15 @@ jobs:
           npm install --no-save --ignore-scripts playwright@latest
           npx playwright install --with-deps chromium firefox webkit
           node test/shell.mjs
+          node test/locale.mjs
           node test/scale.mjs
           node test/browser.mjs
 
       - name: Prepare static files for both designs
         run: |
           mkdir site
-          cp -r index.html 404.html style.css new.css icon.svg hoop.svg preview.webp src sw.js app.webmanifest icon-*.png share.jpg _new fonts site/
+          cp -r index.html 404.html style.css new.css icon.svg hoop.svg preview.webp src sw.js app.webmanifest icon-*.png share.jpg _new fonts language-start.js locale.css locales social site/
+          node tools/pages.mjs
       - name: Exercise both designs with Caddy
         run: |
           echo "127.0.0.1 stainbloom.deadlymind.com another-app.deadlymind.com" | sudo tee -a /etc/hosts
@@ -53,6 +55,7 @@ jobs:
             sleep 1
           done
           node test/design.mjs
+          node test/languages.mjs
 
       - name: Pack the site
         run: |

@@ -10,7 +10,9 @@ function captionImage(caption,size,limit) {
   const ratio=300/72
   const canvas=document.createElement('canvas')
   const p=canvas.getContext('2d')
-  const font=size*ratio+'px system-ui, "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans Bengali", sans-serif'
+  const rtl=document.dir==='rtl'
+  const font=size*ratio+'px '+getComputedStyle(document.body).fontFamily
+  canvas.lang=document.documentElement.lang
   p.font=font
   canvas.width=Math.ceil(Math.min(limit*ratio,p.measureText(caption).width+10))
   canvas.height=Math.ceil(size*ratio*1.65)
@@ -18,9 +20,11 @@ function captionImage(caption,size,limit) {
   p.fillRect(0,0,canvas.width,canvas.height)
   p.font=font
   p.fillStyle='#111411'
-  p.direction=document.dir==='rtl'?'rtl':'ltr'
-  p.textAlign='left'
-  p.fillText(caption,5,size*ratio*1.12,canvas.width-10)
+  p.direction=rtl?'rtl':'ltr'
+  p.textAlign='start'
+  const height=p.measureText(caption)
+  const baseline=(canvas.height+height.actualBoundingBoxAscent-height.actualBoundingBoxDescent)/2
+  p.fillText(caption,rtl?canvas.width-5:5,baseline,canvas.width-10)
   const data=atob(canvas.toDataURL('image/jpeg',.98).split(',')[1])
   const hex=Array.from(data,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>'
   const object='<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+
@@ -65,11 +69,13 @@ export function pdf(paths,coin,diameter,paper,colours,labels=[],{mirror=false,pa
     commands+='Q\n'
     if (cols*rows>1) commands+='0.25 w [2 3] 0 d '+[15,73,aw,ah].map(pt).join(' ')+' re S\n'
     function text(x,y,size,caption,width=w-x-15) {
-      if(/[^\x20-\x7e]/.test(caption)) {
+      if(/[^\x20-\x7e]/.test(caption) || (typeof document!=='undefined' && document.documentElement.lang!=='en' &&
+         !/^#[0-9A-F]{6}$/.test(caption) && caption!==labels[0])) {
         const key=[size,width,caption].join('|')
         if(!images.has(key)) images.set(key,{name:'L'+images.size,...captionImage(caption,size,pt(width))})
         const image=images.get(key)
-        commands+='q '+image.w+' 0 0 '+image.h+' '+pt(x)+' '+(pt(y)-size*.53)+' cm /'+image.name+' Do Q\n'
+        const start=document.dir==='rtl'?pt(x+width)-image.w:pt(x)
+        commands+='q '+image.w+' 0 0 '+image.h+' '+start+' '+(pt(y)-size*.53)+' cm /'+image.name+' Do Q\n'
         return
       }
       commands+='0 g BT /F '+size+' Tf '+pt(x)+' '+pt(y)+' Td ('+escape(caption)+') Tj ET\n'
@@ -83,10 +89,10 @@ export function pdf(paths,coin,diameter,paper,colours,labels=[],{mirror=false,pa
         if(shopping[k]) text(47,62-7*k,10,shopping[k],19)
         text(67,62-7*k,9,labels[k+1])
       }
-      text(15,24,10,labels[6])
+      text(15,22.5,9,labels[6])
       text(70,14,10,labels[7])
       if(labels[8]) text(15,69,9,labels[8])
-      if(labels[9]) text(15,29,9,labels[9])
+      if(labels[9]) text(15,28.25,9,labels[9])
     }
     pages.push(commands)
   }

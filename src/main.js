@@ -1,4 +1,4 @@
-import {t,translate,sheet,inks,palettes,styleNames,tips,pdfLabels} from './words.js'
+import {t,translate,sheet,inks,palettes,styleNames,tips,pdfLabels,chooseLanguage,locale} from './words.js'
 import {findCoin,toMillimetres} from './coin.js'
 import {design,place} from './flowers.js'
 import {pdf} from './pdf.js'
@@ -15,7 +15,7 @@ const canvas=()=>document.createElement('canvas')
 const viewLayer=canvas(), stitched=canvas(), marked=canvas()
 let state,image,w,h, paths=[], motifs=[], tool='select', before=false, history=[]
 let zoom=1,focus,scale,ox,oy,cursor,drag, painting=false,markLayer
-let opening=0, previousWork, patch, shopping, fitsHoop=false
+let opening=0, previousWork, patch, shopping, amounts, fitsHoop=false
 let unsaved=false,pending=0,guard,lastWrite
 const patchLabel=()=>t('patch',{width:patch.w,height:patch.h})
 
@@ -148,9 +148,14 @@ function redraw(rearrange=false) {
   paths=design(motifs,state.style)
   embroider(stitched,paths,state.colours)
   patch=state.hole?patchFor(state.mask,w,state.coin,+state.diameter):null
+  amounts=lengths(paths,state.coin,+state.diameter)
+  designLabels()
+  before=false
+}
+function designLabels() {
   $('patchHint').hidden=!patch
   $('patchHint').textContent=patch?patchLabel():''
-  shopping=lengths(paths,state.coin,+state.diameter).map(amount=>t('metres',{amount}))
+  shopping=amounts.map(amount=>t('metres',{amount}))
   $('shop').replaceChildren(...state.colours.map((colour,index)=>{
     const row=document.createElement('li')
     row.style.setProperty('--colour',colour)
@@ -158,7 +163,6 @@ function redraw(rearrange=false) {
     return row
   }))
   dimensions()
-  before=false
 }
 function mode(next,persist=true) {
   if (next!=='coin' && !validCoin()) {
@@ -512,7 +516,42 @@ $('preview').remove()
 $('app').inert=false
 new ResizeObserver(fitCanvas).observe(view)
 fitCanvas()
-mountFrame(tips,{languages:{en:tips.english},pending:()=>unsaved||pending>0})
+mountFrame(tips,{pending:()=>unsaved||pending>0})
+const language=document.querySelector('[data-language]')
+language.onchange=async()=>{
+  const choice=language.value
+  const previous={...tips}
+  const success=await chooseLanguage(choice)
+  if(language.value!==choice) return
+  if(!success) {
+    language.value=locale
+    warn(tips.offline)
+    return
+  }
+  for(const id of ['error','saveError','coinHint']) {
+    const key=Object.keys(previous).find(k=>previous[k]===$(id).textContent)
+    if(key) $(id).textContent=tips[key]
+  }
+  for(const [i,name] of styleNames.entries()) $('styles').children[i].lastChild.textContent=name
+  for(const [id,names] of [['palettes',palettes.map(p=>p[0])],['inks',inks]]) {
+    names.forEach((name,i)=>{
+      const el=$(id).children[i]
+      el.title=name
+      el.setAttribute('aria-label',name)
+    })
+  }
+  language.title=tips.language
+  document.querySelector('[data-switch]').title=modern?tips.classicDesign:tips.newDesign
+  if(modern) {
+    const theme=document.querySelector('[data-theme-toggle]')
+    theme.ariaLabel=theme.title=document.documentElement.dataset.theme==='dark'?tips.dayMode:tips.nightMode
+  }
+  $('kind').textContent=state.example?tips.example:tips.yours
+  if($('status').textContent) $('status').textContent=t('seed',{number:state.seed})
+  if(state.mode==='design') designLabels()
+  update()
+  navigator.serviceWorker?.controller?.postMessage({type:'page',look:modern?'new':'classic',lang:locale})
+}
 document.querySelector('[data-switch]').addEventListener('click',async e=>{
   if(!pending || unsaved || e.ctrlKey || e.metaKey) return
   e.preventDefault()

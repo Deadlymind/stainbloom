@@ -1,0 +1,77 @@
+/* Set in the head before the first English node can paint. */
+html[data-arriving] body {visibility:hidden}
+html:lang(ar) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Sans Arabic','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ur) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Naskh Arabic','Noto Sans Arabic','Urdu Typesetting','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(hi) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Devanagari','Noto Sans Devanagari',Mangal,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(bn) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Bangla','Noto Sans Bengali',Vrinda,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ja) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Hiragino Sans','Yu Gothic UI',Meiryo,'Noto Sans JP',system-ui,sans-serif;
+ letter-spacing:normal;
+ line-break:strict;
+}
+html:lang(ko) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+ word-break:keep-all;
+}
+html:lang(zh) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;
+}
+html[dir=rtl] :is(canvas, video, code, pre, input[type=number], input[type=range], input[type=time], input[type=date], [data-map], [data-numeric]) {
+ direction:ltr;
+ unicode-bidi:isolate;
+}
+html[dir=rtl] :is(button,summary) {letter-spacing:normal}
+[data-language] option {background:Canvas;color:CanvasText;font:normal 16px/1.45 system-ui,sans-serif}
+
+/* Let long names set their own minimum width. Keep each control whole
+   when a row needs to wrap and leave the physical canvas unmirrored. */
+html:not(:lang(en)) :is(button,summary,.intro,.files,footer,.panel,dialog) {overflow-wrap:normal}
+html:not(:lang(en)) #styles {display:flex;flex-wrap:wrap}
+html:not(:lang(en)) #styles button {flex:1 1 5.2em;min-inline-size:min-content}
+html:not(:lang(en)) :is(nav,.seg,.actions,.files,.print) button {min-inline-size:min-content}
+html:not(:lang(en)) .intro .imports {flex-shrink:0}
+html:not(:lang(en)) .intro p {min-inline-size:0}
+html:not(:lang(en)) .till {overflow-wrap:normal}
+html:not(:lang(en)) .print {flex-wrap:wrap}
+html:not(:lang(en)) #shop li {line-height:1.4}
+html:not(:lang(en)) #open {min-inline-size:min-content}
+html:not(:lang(en)) dialog h2 {font-size:clamp(23px,6.7vw,33px)}
+html:where(:lang(ar),:lang(ur),:lang(hi),:lang(bn)) :is(.intro p,.panel h2,.till h2,dialog h2,nav button) {line-height:1.45;letter-spacing:normal}
+html:where(:lang(ar),:lang(ur),:lang(hi),:lang(bn)) :is(button,li,label,p,summary) {line-height:1.6}
+html:where(:lang(ar),:lang(ur),:lang(hi),:lang(bn)) #shop li {line-height:1.65}
+html:where(:lang(ar),:lang(ur),:lang(hi),:lang(bn)) #styles button {font-size:.95rem}
+html[dir=rtl] [data-icon=arrow],html[dir=rtl] [data-icon=undo] {transform:scaleX(-1)}
+html[dir=rtl] .brand h1 {direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] dialog .close {float:inline-end}
+html[dir=rtl] #palettes span+span {margin-left:0;margin-inline-start:-8%}
+html[dir=rtl] #paper {direction:ltr}
+html[dir=rtl]:not([data-look=new]) :is(#compare,#kind) {left:auto;right:18px}
+html[dir=rtl]:not([data-look=new]) .zoom {right:auto;left:18px}
+@media (max-width:780px){
+  html[dir=rtl]:not([data-look=new]) :is(#compare,#kind) {right:9px}
+  html[dir=rtl]:not([data-look=new]) .zoom {left:9px}
+}
+@media (max-width:540px){
+  html:not(:lang(en)):not([data-look=new]) .intro {gap:0 10px}
+  html:not(:lang(en)):not([data-look=new]) .intro p {flex:1 1 min-content}
+  html:not(:lang(en)) .files button:not(.link) {flex:1 1 auto}
+  html:not(:lang(en)) nav button {font-size:.87rem;gap:4px}
+  html:not(:lang(en)) nav button i {display:none}
+  html:not(:lang(en)) .intro {row-gap:10px}
+}
+@media (max-width:370px){
+  html:not(:lang(en)) .files button {flex-basis:100%}
+  html:not(:lang(en)) #compare {font-size:.8rem}
+}

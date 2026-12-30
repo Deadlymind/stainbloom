@@ -21,16 +21,23 @@ export async function social(name,description,language='en') {
   p.lineWidth=3
   p.setLineDash([11,8])
   p.beginPath();p.moveTo(48,332);p.lineTo(457,332);p.stroke()
-  p.direction=['ar','ur'].includes(language)?'rtl':'ltr'
+  const rtl=['ar','ur'].includes(language)
+  p.direction=rtl?'rtl':'ltr'
+  p.textAlign=rtl?'right':'left'
   p.fillStyle='#413b35'
-  p.font='38px system-ui'
-  const words=new Intl.Segmenter(language,{granularity:'word'}).segment(description)
-  let line='', y=402
-  const lineOut=()=>{p.fillText(line,p.direction==='rtl'?461:46,y,420);y+=52}
-  for(const {segment} of words) {
-    if(p.measureText(line+segment).width>414 && line) {lineOut();line=''}
-    line+=segment
+  const font=({hi:'Nirmala UI',bn:'Nirmala UI',ar:'Tahoma',ur:'Tahoma',ja:'Meiryo',zh:'Microsoft YaHei',ko:'Malgun Gothic'})[language]||'Segoe UI'
+  const words=[...new Intl.Segmenter(language,{granularity:'word'}).segment(description)]
+  let lines,size
+  for(size=38;size>=27;size--){
+    p.font=size+'px "'+font+'",system-ui,sans-serif'
+    lines=['']
+    for(const {segment} of words) {
+      if(p.measureText(lines.at(-1)+segment).width>414 && !/^[.。،,?!।]+$/.test(segment)) lines.push(segment.trimStart())
+      else lines[lines.length-1]+=segment
+    }
+    if(lines.length<=3 && lines.every(s=>p.measureText(s.trim()).width<=420))break
   }
-  if(line) lineOut()
+  if(size<27) throw Error('Caption does not fit')
+  lines.forEach((line,i)=>p.fillText(line.trim(),rtl?461:46,402+size*1.43*i,420))
   return c.toDataURL('image/jpeg',.94)
 }

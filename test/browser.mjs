@@ -18,6 +18,9 @@ try {
         const tab=await browser.newPage()
         await tab.goto(base)
         console.log('Proof',await tab.evaluate(async()=> (await import('/test/proof.js')).proof()))
+        const flags=await tab.evaluate(async()=> (await import('/test/features.js')).features())
+        console.log('New features',flags)
+        assert.ok(Object.values(flags).every(Boolean))
         const run=fn=>tab.evaluate(async name=>(await import('/test/regress.js'))[name](),fn)
         for(const width of [390,320]) {
           await tab.setViewportSize({width,height:660})
@@ -28,6 +31,7 @@ try {
           await ready()
           assert.ok(await run('firstPaint'))
           const checks=await run('controls')
+          console.log('Review',width,checks)
           assert.deepEqual(checks.small,[])
           assert.ok(checks.large && checks.undo && checks.camera)
           await ready()
@@ -36,6 +40,7 @@ try {
           assert.ok(await run('recovered'))
           await tab.click('#reset')
           await tab.waitForFunction(()=>document.querySelector('#view').dataset.mode==='design')
+          await tab.evaluate(async()=>{await (await import('/src/draft.js')).draft()})
         }
         await tab.close()
       }

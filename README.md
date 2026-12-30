@@ -1,5 +1,7 @@
 # StainBloom
 
+[Open StainBloom](https://stainbloom.deadlymind.com/)
+
 Turn a mark on clothing into a full-size embroidery pattern. The opening example is a generated cloth swatch with a fictitious measuring token. All artwork and thread textures are drawn in the browser.
 
 ## Start
@@ -11,14 +13,18 @@ Run `node tools/serve.mjs` from this folder and open [StainBloom on this compute
 1. Flatten the fabric. Put a round coin immediately beside the stain and measure its diameter in millimetres. Centre both in even light, step back and zoom in. Keep the camera parallel to the cloth. Use a clear, high-contrast rim.
 2. Take a photo or choose a JPEG, PNG or WebP up to 20 MB and 40 megapixels. Tap near the centre of the coin. Confirm the outside ring and enter the real diameter. Adjust the width slider if needed. A failed fit gives a circular manual guide for straight-on photos.
 3. Tap the stain to select similar connected colours. Use Add and Erase to refine the pink mask. Check for faint edges and disconnected drops. The app can only guarantee coverage of the parts you marked.
-4. Select a flower and thread colours. Another one rearranges the design. Show stain compares the result with the original photo. Zoom centres on your last tap. You can drag the zoomed pattern.
+4. Select a poppy, daisy, wild rose, spray of leaves, butterfly, bee or star. Choose thread colours. Another one rearranges the design. Show stain compares the result with the original photo. Zoom centres on your last tap. You can drag the zoomed pattern.
 5. Save the A4 or Letter PDF. Print at 100% with no fit-to-page setting. Check the 5 cm line against a ruler. For a tiled pattern trim and align neighbouring dotted edges in column and row order. Up to 16 pages are supported. Trace only the visible outlines. Follow the colour key for the fill, centre and leaf stitches.
+
+For iron-on pens, turn on Mirror PDF. Only the pattern and its optional backing outline flip. Labels stay readable. Trace the reversed pattern onto transfer paper and lay it face down. For a hole, mark the entire worn area, then turn on Add a patch. The dashed rectangle is a cutting guide for one backing patch with at least 5 mm extra on each side. Baste it behind the hole before stitching.
+
+The shopping list gives approximate lengths of six-strand embroidery floss. It estimates the visible area of each colour, two strands at 0.4 mm spacing, an equal return on the reverse, 25% extra and 15 cm per colour for ends. French knots and denser stitching may take more. No real thread consumption has been measured.
 
 For keyboard use, tab to the photo. Move the cursor with the arrow keys. Hold Shift to take larger steps. Press Space to select the coin or stain. With Add or Erase selected, hold Space and move to paint.
 
 ## Privacy and offline use
 
-The host receives requests for the static app files. The app makes no analytics calls and sends no photos, masks or patterns. The browser keeps one resized photo and its settings in IndexedDB. Clear draft & load example replaces it. Storage can be unavailable or cleared, so keep the downloaded PDF. After the first successful cache on localhost or HTTPS the app works offline. External footer links go to their named destinations when opened.
+The host receives requests for the static app files. The app makes no analytics calls and sends no photos, masks or patterns. The browser keeps one resized photo and its settings in IndexedDB. Clear draft & load example replaces it. Undo replacement restores the last replaced project in the current tab until you leave or replace it again. Save project writes a .stainbloom file containing the resized photo, marks and settings. Use Open project on another device. Storage can be unavailable or cleared, so keep the project file. After the first successful cache on localhost or HTTPS the app works offline. External footer links go to their named destinations when opened.
 
 ## Proof and limits
 
@@ -30,6 +36,7 @@ Local Chrome measurements from [the proof](test/proof.js) are shown below.
 | 200 tilted photo simulations, 0–20 degrees, local affine projection | 0.262% worst size error, rounded up |
 | 200 more with pinhole perspective at 1.6 m, centred subjects and a zoomed frame | 1.626% worst size error, rounded up |
 | Flat-ended reference line read from A4 and Letter PDF streams | 50.00000019 mm |
+| [40 more projected lengths](test/scale.mjs), including eight coins with contrasting rims | All within 0.198% |
 
 The image tests fit the rim from noisy pixels after a slightly off-centre tap. The test measures two dye marks 24 mm apart in the same picture, exports their positions as a PDF path, then reads the path's length in physical units. The thresholds are zero uncovered pixels, at most 2% size error per image and a 50.0 mm reference within 0.000001 mm. Twenty arrangements were also inspected together for overlaps.
 

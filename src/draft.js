@@ -9,20 +9,38 @@ function access() {
   })
   return connection
 }
-export async function draft(state,photo) {
+export async function draft(state,photo,guard) {
   const db=await access()
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('draft',state?'readwrite':'readonly')
     const store=tx.objectStore('draft')
-    let record,image
+    let record,image,revision,conflict=false
     if (state) {
-      if (photo) store.put(photo,'photo')
-      store.put(state,'state')
+      const write=()=>{
+        if (photo) store.put(photo,'photo')
+        store.put(state,'state')
+      }
+      if(guard) {
+        // A second tab must never attach its mask to a newer photo.
+        const snapshot=structuredClone(state)
+        const current=store.get('revision')
+        current.onsuccess=()=>{
+          if(guard.revision!==current.result) {conflict=true;tx.abort();return}
+          state=snapshot
+          write()
+          revision=(current.result??0)+1
+          store.put(revision,'revision')
+        }
+      } else write()
     } else {
       record=store.get('state')
       image=store.get('photo')
+      revision=store.get('revision')
     }
-    tx.oncomplete=()=>resolve({record:record?.result,image:image?.result})
-    tx.onabort=reject
+    tx.oncomplete=()=>{
+      if(guard) guard.revision=revision
+      resolve({record:record?.result,image:image?.result,revision:revision?.result})
+    }
+    tx.onabort=()=>reject(Error(conflict?'conflict':'storage'))
   })
 }

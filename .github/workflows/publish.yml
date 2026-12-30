@@ -40,7 +40,7 @@ jobs:
       - name: Pack the site
         run: |
           mkdir site
-          cp -r index.html 404.html style.css icon.svg preview.webp sw.js src site
+          cp -r index.html 404.html style.css icon.svg preview.webp app.webmanifest icon-*.png share.jpg sw.js src site
           tar -czf site.tar.gz -C site $(ls site)
           sha256sum site.tar.gz | cut -d' ' -f1 > site.sha256
 

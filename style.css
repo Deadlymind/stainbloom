@@ -90,7 +90,8 @@ p.fine {font-size:14px;margin:14px 0 0}
 #error {padding:12px;margin:10px 0;color:#87220f;background:#f9e5d9;border-radius:5px}
 footer {margin:36px 0 16px;border-top:1px dashed #aba695;padding-top:18px;font-size:13px;color:var(--muted)}
 footer div {gap:17px;flex-shrink:0}
-footer button.link {font-weight:400}
+footer button.link {font-weight:400;min-width:44px}
+#saveError {padding:12px;margin-block:10px;color:#87220f;background:#f9e5d9;border-radius:5px}
 dialog {border:none;background:var(--paper);border-radius:16px;padding:clamp(18px,5vw,38px);width:min(92vw,555px);color:var(--ink);max-height:90dvh}
 dialog::backdrop {background:#221e1999}
 dialog h2 {font-size:33px}
@@ -178,4 +179,33 @@ input[type=color] {min-width:44px}
 @media(max-width:390px) {
   #compare i {display:none}
   #compare {padding-inline:5px}
+}
+
+#styles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5em),1fr));gap:8px}
+#styles button {min-width:0;overflow-wrap:normal}
+#styles button:nth-child(4) svg {fill:#93b981;stroke:#304e29}
+#styles button:nth-child(5) svg {fill:#9469be;stroke:#472749}
+#styles button:nth-child(6) svg {fill:#f8edc1;stroke:#573917;stroke-width:2.6}
+#styles button:nth-child(7) svg {fill:#f3b446;stroke:#913519}
+#shop {list-style:none;padding:0;margin:0}
+#shop li {display:flex;align-items:center;gap:10px;padding-block:4px;font-variant-numeric:tabular-nums}
+#shop li::before {content:"";background:var(--colour);height:22px;width:38px;flex:none;border:1px solid #999;border-radius:4px}
+.files,.option {display:flex;align-items:center;gap:10px}
+.files {flex-wrap:wrap;padding-top:22px}
+.option {margin:0;min-height:44px;cursor:pointer}
+.option input {width:22px;min-width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--red)}
+@media (max-width:390px) {#styles {grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#kind,#compare,footer,button,.intro,.files,dialog {overflow-wrap:anywhere}
+.viewer {container-type:inline-size}
+@container (max-width:18em) {
+  .frame {display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:transparent}
+  #kind,#compare,.zoom {position:static;max-width:100%;border-radius:8px}
+  .zoom {margin-inline-start:auto}
+}
+@media(max-width:550px) {
+  #styles {display:flex}
+  #styles button {flex:1 1 5em;min-width:min-content}
+  .brand {flex-wrap:nowrap}
+  #open {min-width:0}
 }

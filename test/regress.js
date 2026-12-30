@@ -5,7 +5,7 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 export async function controls(){
   const results={}
   results.small=[...document.querySelectorAll('button,a,summary,input:not([hidden]),select')].filter(el=>{
-    const b=el.getBoundingClientRect()
+    const b=(el.closest('label')||el).getBoundingClientRect()
     return b.width && (b.width<43.99 || b.height<43.99)
   }).map(el=>el.id || el.textContent)
   const normal=[...document.querySelectorAll('*')].filter(el=>el.clientWidth).map(el=>[el,el.style.fontSize,parseFloat(getComputedStyle(el).fontSize)])
@@ -13,6 +13,8 @@ export async function controls(){
   const title=$('heading').getBoundingClientRect(), size=$('dimensions').getBoundingClientRect()
   results.large=document.documentElement.scrollWidth<=innerWidth && size.top>=title.bottom-1 &&
     ['open','camera'].every(id=>$(id).getBoundingClientRect().right<=innerWidth)
+  if(!results.large) results.layout={innerWidth,scroll:document.documentElement.scrollWidth,mode:$('view').dataset.mode,
+    titleBottom:title.bottom,sizeTop:size.top,offenders:normal.filter(([e])=>e.getBoundingClientRect().right>innerWidth).map(([e])=>e.id||e.tagName)}
   for(const [el,font] of normal) el.style.fontSize=font
   $('styles').children[1].click()
   $('reset').click()

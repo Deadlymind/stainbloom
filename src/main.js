@@ -5,6 +5,8 @@ import {pdf} from './pdf.js'
 import {loadFile,resize,select} from './photo.js'
 import {example,embroider,icon,flowerIcon} from './art.js'
 import {draft} from './draft.js'
+import {lengths,patchFor} from './supplies.js'
+import {pack,unpack} from './work.js'
 
 const $=id=>document.getElementById(id)
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
@@ -12,8 +14,13 @@ const canvas=()=>document.createElement('canvas')
 const viewLayer=canvas(), stitched=canvas(), marked=canvas()
 let state,image,w,h, paths=[], motifs=[], tool='select', before=false, history=[]
 let zoom=1,focus,scale,ox,oy,cursor,drag, painting=false,markLayer
-let opening=0, previousWork
+let opening=0, previousWork, patch, shopping
+let unsaved=false,pending=0,guard
+const number=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:1})
+const format=(s,vars)=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k])
+const patchLabel=()=>format(tips.patch,{width:number.format(patch.w),height:number.format(patch.h)})
 
+$('app').inert=true
 $('app').innerHTML=ui
 for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.dataset.icon)
 $('styles').innerHTML=styleNames.map((name,i)=>'<button>'+flowerIcon(i)+name+'</button>').join('')
@@ -26,7 +33,15 @@ function warn(message='') {
   $('error').textContent=message
 }
 function save(newPhoto=false) {
-  draft(state,newPhoto?image:null).catch(()=>warn(tips.storage))
+  pending++
+  draft(state,newPhoto?image:null,guard).then(()=>{
+    unsaved=false
+    $('saveError').hidden=true
+  }).catch(error=>{
+    unsaved=true
+    $('saveError').hidden=false
+    $('saveError').textContent=error.message==='conflict'?tips.conflict:tips.storage
+  }).finally(()=>pending--)
 }
 function validCoin() {
   return state.coin && state.diameter>=5 && state.diameter<=60 && $('diameter').validity.valid
@@ -53,6 +68,8 @@ function setPicture(photo,previous) {
   $('diameter').value=state.diameter
   $('width').max=Math.min(w,h)
   $('paper').value=state.paper
+  $('mirror').checked=!!state.mirror
+  $('hole').checked=!!state.hole
   $('coinHint').textContent=state.coin?tips.found:tips.pin
   syncMask()
   warn()
@@ -106,6 +123,16 @@ function redraw(rearrange=false) {
   if(rearrange || !motifs.length) motifs=place(state.mask,w,state.seed)
   paths=design(motifs,state.style)
   embroider(stitched,paths,state.colours)
+  patch=state.hole?patchFor(state.mask,w,state.coin,+state.diameter):null
+  $('patchHint').hidden=!patch
+  $('patchHint').textContent=patch?patchLabel():''
+  shopping=lengths(paths,state.coin,+state.diameter).map(n=>format(tips.metres,{amount:number.format(n)}))
+  $('shop').replaceChildren(...state.colours.map((colour,index)=>{
+    const row=document.createElement('li')
+    row.style.setProperty('--colour',colour)
+    row.textContent=format(tips.length,{colour:colour.toUpperCase(),length:shopping[index]})
+    return row
+  }))
   dimensions()
   before=false
 }
@@ -148,6 +175,19 @@ function paint() {
   ctx.setTransform(scale,0,0,scale,ox,oy)
   ctx.drawImage(viewLayer,0,0)
   if (state.mode==='design' && !before) {
+    if(patch) {
+      ctx.save()
+      ctx.beginPath()
+      for(const [x,y] of patch.corners) ctx.lineTo(x,y)
+      ctx.closePath()
+      ctx.fillStyle='#fffce57a'
+      ctx.fill()
+      ctx.setLineDash([9/scale,5/scale])
+      ctx.strokeStyle='#462d18'
+      ctx.lineWidth=2/scale
+      ctx.stroke()
+      ctx.restore()
+    }
     ctx.save()
     ctx.shadowColor='#38223080';ctx.shadowOffsetX=scale*1.5;ctx.shadowOffsetY=scale*3;ctx.shadowBlur=scale*5
     ctx.drawImage(stitched,0,0)
@@ -184,6 +224,7 @@ $('out').onclick=()=>zoomBy(.5)
 $('fit').onclick=()=>zoomBy(0)
 $('compare').onclick=()=>{before=!before;update()}
 $('how').onclick=()=>$('guide').showModal()
+$('privacy').onclick=()=>$('policy').showModal()
 $('goCoin').onclick=()=>mode('coin')
 $('goStain').onclick=$('next').onclick=()=>mode('stain')
 $('goDesign').onclick=$('make').onclick=()=>mode('design')
@@ -319,15 +360,23 @@ $('shuffle').onclick=()=>{
   $('status').textContent=tips.seed+' '+state.seed
 }
 $('paper').onchange=()=>{state.paper=$('paper').value;save()}
+$('hole').onchange=()=>change({hole:$('hole').checked})
+$('mirror').onchange=()=>{state.mirror=$('mirror').checked;save()}
+function download(blob,name) {
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(blob)
+  link.download=name
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
 $('download').onclick=()=>{
   if(!validCoin()) return mode('coin')
   try {
-    const body=pdf(paths,state.coin,+state.diameter,state.paper,state.colours,pdfLabels)
-    const link=document.createElement('a')
-    link.href=URL.createObjectURL(new Blob([body],{type:'application/pdf'}))
-    link.download='StainBloom-'+state.paper+'.pdf'
-    document.body.append(link); link.click(); link.remove()
-    setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+    const labels=[...pdfLabels,state.mirror?tips.mirror:tips.plain,patch?patchLabel():'']
+    const body=pdf(paths,state.coin,+state.diameter,state.paper,state.colours,labels,{mirror:state.mirror,patch,shopping})
+    download(new Blob([body],{type:'application/pdf'}),'StainBloom-'+state.paper+'.pdf')
   } catch {warn(tips.large)}
 }
 function demo() {
@@ -353,6 +402,21 @@ $('restore').onclick=()=>{
   save(true)
 }
 $('open').onclick=()=>$('file').click()
+$('exportWork').onclick=()=>download(pack(image,state),'StainBloom.stainbloom')
+$('importWork').onclick=()=>$('project').click()
+$('project').onchange=async()=>{
+  const file=$('project').files?.[0]
+  if(!file) return
+  $('project').value=''
+  const seq=++opening
+  try {
+    const project=await unpack(file)
+    if(seq!==opening) return
+    setPicture(project.image,project.state)
+    save(true)
+    view.focus()
+  } catch {if(seq===opening) warn(tips.work)}
+}
 $('file').onchange=async()=>{
   const file=$('file').files?.[0]
   if(!file) return
@@ -406,8 +470,10 @@ $('snap').onclick=()=>{
   $('capture').close()
 }
 const stored=await draft().catch(()=>({}))
+guard={revision:stored.revision}
 if(stored.image && stored.record) setPicture(stored.image,stored.record)
 else demo()
+$('app').inert=false
 new ResizeObserver(fitCanvas).observe(view)
 fitCanvas()
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>warn(tips.offline))

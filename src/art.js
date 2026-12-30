@@ -16,6 +16,15 @@ const icons={
 }
 export const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[name]+'"/></svg>'
 export function flowerIcon(i) {
+  if(i>2) {
+    const drawing=[
+      '<path d="M-14 15 Q-16 -6 14 -15Q15 15 -14 15 M-14 15L8 -8M-6 6V-3M0 1H9"/>',
+      '<path d="M0 1C-19 -26 -21 -4 -10 1C-21 16 -1 18 0 4C4 22 19 12 10 1C22 -8 15 -25 0 1M0 9V-5L-5 -12M0 -5L5 -12"/><circle cx="-10" cy="-6" r="3"/><circle cx="10" cy="-6" r="3"/>',
+      '<path d="M0 2C-17 -27 -27 -2 0 2C22 -26 21 1 0 2"/><circle cy="4" r="10"/><path d="M-10 2H10M-9 8H9M-3 -4L-7 -15M3 -4L7 -15"/>',
+      '<path d="M0 -17L5 -5L17 -5L8 3L10 15L0 9L-10 15L-8 3L-17 -5L-5 -5Z"/><circle r="3"/>'
+    ]
+    return '<svg aria-hidden="true" viewBox="-19 -19 38 38">'+drawing[i-3]+'</svg>'
+  }
   const n=[7,13,5][i], b=[8,4,12][i]
   const petals=Array.from({length:n},(_,k)=>
     '<path d="M0 1 Q-'+b+' -16 0 -16 Q'+b+' -16 0 1" transform="rotate('+360*k/n+')"/>').join('')
@@ -160,7 +169,14 @@ export function embroider(canvas,paths,colours) {
         c.beginPath();c.moveTo(...a); c.lineTo(...b); c.stroke()
       }
       const grad=c.createLinearGradient(...base,...tip)
-      if (kind==='petal') {
+      if(kind==='facet') {
+        const corner=right.slice(-2)
+        for(let j=0;j<=r;j++){
+          const u=j/r
+          strand(mix(base,corner,u),mix(tip,corner,u),1.5,rnd()*.41-.24)
+        }
+        grad.addColorStop(0,'#2406226a');grad.addColorStop(1,'#fff8d82b')
+      } else if (kind==='petal') {
         const count=Math.max(16,Math.round(r*.91))
         for(let j=0;j<=count;j++) {
           const side=j<count/2, u=Math.abs(2*j/count-1)

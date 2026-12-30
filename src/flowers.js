@@ -114,6 +114,70 @@ export function design(flowers, style=0) {
   }
   for (let i=flowers.length-1;i>=0;i--) {
     const {x,y,r,angle}=flowers[i]
+    if(style>=3) {
+      const a=.32*Math.sin(angle*3)
+      const at=(u,v)=>[x+r*(u*Math.cos(a)-v*Math.sin(a)),y+r*(u*Math.sin(a)+v*Math.cos(a))]
+      const wing=[['M',0,0],['C',.22,-.42,1.02,-.57,1,0],['C',.97,.44,.05,.25,0,0]]
+      const stroke=(k,u,v,b,len,width)=>shape('petal',k,...at(u,v),a+b,len*r,
+        [['M',0,0],['C',.28,-width,.72,-width,1,0],['C',.73,width,.28,width,0,0]])
+      // A guaranteed opaque core sits beneath the decorative parts, as in
+      // the flowers. The preview, shopping list and print use the same paths.
+      if(style===3) {
+        disk('base',3,x,y,.71*r)
+        for(let j=0;j<7;j++) {
+          const b=a+j*tau/7
+          shape('leaf',[4,0,4,1,3,1,4][j],x,y,b,r*(1.12+.17*Math.cos(j*1.9)),leaf)
+        }
+        for(const [u,v] of [[0,-.17],[.12,.065],[-.11,.16]]) disk('bud',2,...at(u,v),.14*r)
+      }
+      if(style===4) {
+        disk('base',0,x,y,.71*r)
+        for(const s of [-1,1]) {
+          const side=s<0?Math.PI:0
+          for(const b of [.69,-.63]) {
+            const length=b>0?1.16:1.38
+            const commands=wing.map(([op,...v])=>[op,...v.map((z,i)=>i%2?s*z:z)])
+            shape('petal',3,x,y,side+a+b*s,r*length,commands)
+            shape('petal',b>0?1:0,x,y,side+a+b*s,r*length*.88,commands)
+            for(const off of [-.17,0,.17]) {
+              stroke(b>0?0:1,0,0,side+s*(b+off),length*.71,.07)
+            }
+            disk('bud',2,...at(.72*s,b),r*.102)
+          }
+          stroke(3,0,-.41,s*.46-Math.PI/2,.6,.036)
+          disk('bud',2,...at(s*.267,-.94),r*.055)
+        }
+        stroke(3,0,-.62,Math.PI/2,1.42,.13)
+        disk('heart',3,...at(0,-.53),.135*r)
+      }
+      if(style===5) {
+        for(const s of [-1,1]) {
+          const b=s*.86-Math.PI/2
+          shape('petal',1,...at(0,-.08),a+b,r*1.43,wing)
+          stroke(0,0,-.08,b,1.16,.075)
+          stroke(3,0,-.97,s*.64-Math.PI/2,.51,.04)
+          disk('bud',2,...at(.31*s,-1.38),r*.065)
+        }
+        disk('base',2,x,y,.72*r)
+        stroke(2,0,-1.02,Math.PI/2,2.2,.47)
+        disk('heart',3,...at(0,-.82),r*.395)
+        for(const [v,len] of [[-.34,1.35],[.14,1.5],[.62,1.32],[.98,.73]]) stroke(3,-.5*len,v,0,len,.126)
+        for(const s of [-1,1]) disk('bud',1,...at(.15*s,-.9),r*.07)
+      }
+      if(style===6) {
+        disk('base',0,x,y,.72*r)
+        for(let j=0;j<5;j++) {
+          const b=a+j*tau/5-Math.PI/2
+          for(const s of [-1,1]) {
+            const d=s*.415
+            shape('facet',s<0?0:1,x,y,b,r*1.36,
+              [['M',0,0],['C',.32,0,.72,0,1,0],['C',.79,d*.28,.62,d*.58,.4,d*.719]])
+          }
+        }
+        disk('heart',2,x,y,.205*r)
+      }
+      continue
+    }
     const colour=i%3===0?0:1, count=[7,13,5][style]
     disk('base',colour,x,y,.71*r)
     const b=[5.1,3.9,5.4][style]/count

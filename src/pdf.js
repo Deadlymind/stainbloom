@@ -6,7 +6,7 @@ const escape=t=>t.replace(/[^\x20-\x7e]/g,' ').replace(/[\\()]/g,'\\$&')
 
 // A compact ASCII PDF with uncompressed vector paths. All dimensions outside
 // the serializer use millimetres. The calibration stroke has flat end caps.
-export function pdf(paths,coin,diameter,paper,colours,labels=[]) {
+export function pdf(paths,coin,diameter,paper,colours,labels=[],{mirror=false,patch,shopping=[]}={}) {
   const [w,h]=paper==='A4'?[210,297]:[215.9,279.4]
   const map=toMillimetres(coin,diameter)
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
@@ -23,16 +23,22 @@ export function pdf(paths,coin,diameter,paper,colours,labels=[]) {
     })
     return rgb(colours[colour],.65)+' rg\n'+outline.join('\n')+'\nh B'
   }).join('\n')
+  if(patch) {
+    left=Math.min(left,patch.left); right=Math.max(right,patch.left+patch.w)
+    top=Math.min(top,patch.top); bottom=Math.max(bottom,patch.top+patch.h)
+  }
   const aw=w-30, ah=h-96
   const cols=Math.max(1,Math.ceil((right-left)/aw)), rows=Math.max(1,Math.ceil((bottom-top)/ah))
   if (!Number.isFinite(rows*cols) || rows*cols>16 || !shapes) throw new RangeError('size')
   const pages=[]
   for (let j=0;j<rows;j++) for (let i=0;i<cols;i++) {
-    const dx=w/2-(left+right)/2+aw*((cols-1)/2-i)
+    const dx=w/2+(mirror?1:-1)*(left+right)/2+aw*((cols-1)/2-i)
     const dy=h-23-ah/2+(top+bottom)/2+ah*(j-(rows-1)/2)
     let commands='0 J 0.7 w 0 G\n'+pt(15)+' '+pt(15)+' m '+pt(65)+' '+pt(15)+' l S\n'
     commands+='q '+[15,73,aw,ah].map(pt).join(' ')+' re W n\n'
-    commands+='1 0 0 1 '+pt(dx)+' '+pt(dy)+' cm\n0.19 0.15 0.16 RG 0.46 w 1 j\n'+shapes+'\nQ\n'
+    commands+=(mirror?'-1':'1')+' 0 0 1 '+pt(dx)+' '+pt(dy)+' cm\n0.19 0.15 0.16 RG 0.46 w 1 j\n'+shapes+'\n'
+    if(patch) commands+='0.8 w [4 2] 0 d '+[patch.left,-patch.top-patch.h,patch.w,patch.h].map(pt).join(' ')+' re S\n'
+    commands+='Q\n'
     if (cols*rows>1) commands+='0.25 w [2 3] 0 d '+[15,73,aw,ah].map(pt).join(' ')+' re S\n'
     function text(x,y,size,caption) {
       commands+='0 g BT /F '+size+' Tf '+pt(x)+' '+pt(y)+' Td ('+escape(caption)+') Tj ET\n'
@@ -42,10 +48,14 @@ export function pdf(paths,coin,diameter,paper,colours,labels=[]) {
       text(w-65,h-16,10,paper+'   /   '+(i+1)+' x '+(j+1)+'   /   '+cols+' x '+rows)
       for(let k=0;k<5;k++) {
         commands+=rgb(colours[k])+' rg '+[15,62-7*k,7,4].map(pt).join(' ')+' re f\n'
-        text(26,62-7*k,10,colours[k].toUpperCase()+'    '+labels[k+1])
+        text(26,62-7*k,10,colours[k].toUpperCase())
+        if(shopping[k]) text(47,62-7*k,10,shopping[k])
+        text(67,62-7*k,9,labels[k+1])
       }
       text(15,24,10,labels[6])
       text(70,14,10,labels[7])
+      if(labels[8]) text(15,69,9,labels[8])
+      if(labels[9]) text(15,29,9,labels[9])
     }
     pages.push(commands)
   }

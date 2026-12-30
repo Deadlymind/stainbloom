@@ -17,7 +17,9 @@ export async function draft(state,photo,guard) {
     let record,image,revision,conflict=false
     if (state) {
       const write=()=>{
-        if (photo) store.put(photo,'photo')
+        // The pixels never change in place. Compare inside the transaction,
+        // after any earlier replacement has committed or aborted.
+        if (photo && photo!==guard?.photo) store.put(photo,'photo')
         store.put(state,'state')
       }
       if(guard) {
@@ -38,7 +40,10 @@ export async function draft(state,photo,guard) {
       revision=store.get('revision')
     }
     tx.oncomplete=()=>{
-      if(guard) guard.revision=revision
+      if(guard) {
+        guard.revision=revision
+        guard.photo=photo
+      }
       resolve({record:record?.result,image:image?.result,revision:revision?.result})
     }
     tx.onabort=()=>reject(Error(conflict?'conflict':'storage'))

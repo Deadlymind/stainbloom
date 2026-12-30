@@ -46,7 +46,7 @@ header {padding:24px 0 21px;border-bottom:1px dashed #aba695}
 #open {padding-inline:20px}
 .intro {margin:20px 0}
 .intro p {font-size:clamp(23px,2vw,30px);letter-spacing:-.035em}
-.intro .link {color:var(--red);font-size:14px;flex-shrink:0}
+.intro .link {color:var(--red);font-size:14px;flex-shrink:0;min-inline-size:44px}
 .studio {display:grid;grid-template-columns:minmax(0,1.85fr) minmax(336px,1fr);gap:clamp(32px,4vw,64px);align-items:start}
 .viewer {min-width:0;position:sticky;top:12px}
 .frame {position:relative;background:#d6d7ce;border-radius:16px;overflow:hidden;isolation:isolate}

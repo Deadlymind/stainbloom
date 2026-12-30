@@ -1,5 +1,5 @@
 const prefix='stainbloom-'
-const cacheName=prefix+'v10'
+const cacheName=prefix+'v11'
 const files=[
   "/language-start.js",
   "/locale.css",

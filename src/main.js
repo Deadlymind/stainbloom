@@ -16,7 +16,7 @@ const viewLayer=canvas(), stitched=canvas(), marked=canvas()
 let state,image,w,h, paths=[], motifs=[], tool='select', before=false, history=[]
 let zoom=1,focus,scale,ox,oy,cursor,drag, painting=false,markLayer
 let opening=0, previousWork, patch, shopping, amounts, fitsHoop=false
-let unsaved=false,pending=0,guard,lastWrite
+let unsaved=false,pending=0,guard,lastWrite,freshExample=false
 const patchLabel=()=>t('patch',{width:patch.w,height:patch.h})
 
 $('app').inert=true
@@ -53,10 +53,11 @@ function warn(message='') {
   $('error').hidden=!message
   $('error').textContent=message
 }
-function save(newPhoto=false) {
-  return saveDraft(state,newPhoto?image:null)
+function save() {
+  return saveDraft(state,image)
 }
 function saveDraft(record,photo) {
+  freshExample=false
   pending++
   lastWrite=draft(record,photo,guard).then(()=>{
     unsaved=false
@@ -424,13 +425,17 @@ $('download').onclick=()=>{
 }
 function demo() {
   opening++
-  const {image,coin,mask}=example()
-  setPicture(image,{mode:'design',example:true,mask,coin,diameter:'24',seed:4,style:0,colours:palettes[0].slice(1),paper:'A4'})
-  save(true)
+  // A second Clear must not replace the only undo record with the example.
+  if(!freshExample) {
+    const {image,coin,mask}=example()
+    setPicture(image,{mode:'design',example:true,mask,coin,diameter:'24',seed:4,style:0,colours:palettes[0].slice(1),paper:'A4'})
+  } else warn()
+  save()
+  freshExample=true
 }
 function accept(photo) {
   setPicture(photo)
-  save(true)
+  save()
 }
 $('reset').onclick=demo
 $('restore').onclick=()=>{
@@ -442,7 +447,7 @@ $('restore').onclick=()=>{
   previousWork=null
   $('restore').hidden=true
   update()
-  save(true)
+  save()
 }
 $('open').onclick=()=>$('file').click()
 $('exportWork').onclick=()=>download(pack(image,state),t('projectName'))
@@ -521,7 +526,7 @@ $('snap').onclick=()=>{
   $('capture').close()
 }
 const stored=await draft().catch(()=>({}))
-guard={revision:stored.revision}
+guard={revision:stored.revision,photo:stored.image}
 if(stored.image && stored.record) setPicture(stored.image,stored.record)
 else demo()
 $('preview').remove()

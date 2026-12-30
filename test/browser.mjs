@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {setTimeout as delay} from 'node:timers/promises'
 import {chromium,firefox,webkit} from 'playwright'
 import {audit} from './pseudo.js'
+import {storageChecks} from './storage.mjs'
 
 const base='http://127.0.0.1:4407/'
 // The public static server deliberately excludes tests from its routes.
@@ -59,6 +60,19 @@ try {
           await tab.goto(base+'404.html?pseudo=1&look='+look)
           await tab.waitForFunction(()=>document.title.startsWith('⟦'))
           assert.deepEqual(await tab.evaluate(audit),[])
+        }
+        for(const [look,width,height] of [['classic',390,844],['new',360,740]]){
+          await tab.setViewportSize({width,height})
+          await tab.goto(base+'?lang=ja&look='+look)
+          await tab.waitForFunction(()=>document.querySelector('#view')?.dataset.mode)
+          const checks=await tab.evaluate(storageChecks)
+          console.log('Draft retry, undo and Japanese help target',look,width,checks)
+          assert(Object.values(checks).every(Boolean))
+          await tab.reload()
+          await tab.waitForFunction(()=>document.querySelector('#view')?.dataset.mode)
+          assert.equal(await tab.getAttribute('#view','data-mode'),'design')
+          assert(await tab.isChecked('#mirror'))
+          assert(await tab.isHidden('#error'))
         }
         assert.deepEqual(errors,[])
         await tab.close()

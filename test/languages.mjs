@@ -6,6 +6,7 @@ import {languages,loadPack} from '../tools/packs.mjs'
 const origin='https://stainbloom.deadlymind.com/'
 const browser=await chromium.launch({args:['--host-resolver-rules=MAP *.deadlymind.com 127.0.0.1:443','--ignore-certificate-errors']})
 const records=[]
+const layoutFailures=[]
 
 async function layout() {
   await document.fonts.ready
@@ -25,7 +26,8 @@ async function layout() {
         range.setStart(node,index)
         range.setEnd(node,index+segment.length)
         const rects=Array.from(range.getClientRects())
-        if(rects.some(r=>Math.abs(r.top-rects[0].top)>5))problems.push([label(el),'split',segment])
+        if(rects.some(r=>Math.abs(r.top-rects[0].top)>5))
+          problems.push([label(el),'split',segment,el.offsetWidth,el.offsetHeight])
       }
     }
   }
@@ -216,11 +218,13 @@ async function inspect(modern) {
           const stats=await p.evaluate(layout)
           records.push({design,name,...stats})
           await p.screenshot({path:folder+'/'+lang+'-'+width+'-'+name+'.png',fullPage:!await p.locator('dialog[open]').count()})
-          if(stats.problems.length||stats.content>width) console.error(stage,stats)
-          assert.equal(stats.canvas,'ltr')
-          assert.equal(stats.dir,['ar','ur'].includes(lang)?'rtl':'ltr')
-          assert(stats.content<=width,stage+' layout overflow')
-          assert.deepEqual(stats.problems,[],stage+' clipped, split or overlapping controls')
+          if(stats.canvas!=='ltr')stats.problems.push(['canvas','direction',stats.canvas])
+          if(stats.dir!==(['ar','ur'].includes(lang)?'rtl':'ltr'))stats.problems.push(['page','direction',stats.dir])
+          if(stats.content>width)stats.problems.push(['page','overflow',stats.content,width])
+          if(stats.problems.length) {
+            console.error(stage,JSON.stringify(stats))
+            layoutFailures.push(stage)
+          }
         }
         await p.evaluate(()=>{scrollTo(0,0);document.querySelector('#shopping').open=!!document.documentElement.dataset.look})
         await capture('start')
@@ -264,6 +268,8 @@ async function inspect(modern) {
 }
 try{
  for(const modern of [false,true])await inspect(modern)
+ assert.equal(records.length,2*languages.length*3*7,'Missing screenshots')
+ assert.equal(layoutFailures.length,0,'Layout failures in '+layoutFailures.join(', '))
 } finally {
  await browser.close()
  await writeFile('checks/languages.json',JSON.stringify(records,null,2))

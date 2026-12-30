@@ -151,7 +151,7 @@ dialog h2,.missing h1 {font-weight:750}
   #styles svg {width:37px;height:37px}
   footer,footer div {gap:4px 12px;font-size:.86rem}
   .files {gap:7px}
-  .files button:not(.link) {padding-inline:10px;flex:1}
+  .files button:not(.link) {padding-inline:10px;flex:1 1 auto;overflow-wrap:normal}
 }
 @media(max-width:485px) {
   header #how {width:44px;height:44px;min-height:44px}

@@ -39,6 +39,10 @@ export async function features(){
   const photo=p.getImageData(0,0,240,200)
   const data=pack(photo,state)
   const read=await unpack(data)
+  const padded='24.'+'0'.repeat(40)
+  const legacy=new Blob([JSON.stringify({v:1,w:240,h:200,settings:{...state,mask:undefined,diameter:padded}})+'\n',photo.data,marks])
+  checks.diameter=(await unpack(legacy)).state.diameter==='24' &&
+    (await unpack(pack(photo,{...state,diameter:padded}))).state.diameter==='24'
   let bad=0
   for(const broken of [data.slice(0,-2),new Blob(['hello']),pack(photo,{...state,style:8}),pack(photo,{...state,coin:{...coin,rx:0}})]){
     try {await unpack(broken)} catch {bad++}

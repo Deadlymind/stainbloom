@@ -74,8 +74,21 @@ try {
           assert(await tab.isChecked('#mirror'))
           assert(await tab.isHidden('#error'))
         }
+        await tab.setViewportSize({width:320,height:568})
+        await tab.goto(base+'?lang=en&look=new')
+        await tab.waitForFunction(()=>document.querySelector('#view')?.dataset.mode)
+        assert(await run('enlargedTitle'))
         assert.deepEqual(errors,[])
         await tab.close()
+        const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}})
+        for(const look of ['classic','new']){
+          await plain.goto(base+'?look='+look)
+          assert(await plain.isVisible('#preview'))
+          assert(await plain.isVisible('noscript'))
+          assert(await plain.isVisible('[data-switch] span'))
+          assert.equal(await plain.locator('button:visible,select:visible').count(),0)
+        }
+        await plain.close()
       }
       const screens=[[390,844],[360,740],[1440,900],[1024,768],[390,660],[320,568],[844,390]]
       for(const [width,height] of screens) for(const look of ['classic','new']) {
@@ -111,6 +124,10 @@ try {
         await page.waitForSelector('#coinPanel')
         await activate('#next')
         await page.waitForSelector('#error')
+        await page.waitForFunction(()=>{
+          const warning=document.getElementById('error').getBoundingClientRect()
+          return warning.top>=0 && warning.bottom<=innerHeight
+        })
         const mark=async x=>{
           await page.locator('#view').scrollIntoViewIfNeeded()
           const b=await page.locator('#view').boundingBox()
@@ -120,8 +137,30 @@ try {
         }
         await mark(.25)
         assert.ok(Math.abs(Number(await page.inputValue('#width'))-144)<4)
+        if(engine===chromium && width===390 && height===844){
+          for(const [raw,expected] of [['5,5','5.5'],['26,5','26.5'],['24.'+'0'.repeat(40),'24'],['٢٥٫٢٥','25.25']]){
+            await page.fill('#diameter','')
+            await page.focus('#diameter')
+            await page.keyboard.insertText(raw)
+            await activate('#next')
+            const record=await page.evaluate(async()=>{
+              const {record:{diameter,mode}}=await (await import('/src/draft.js')).draft()
+              return {diameter,mode}
+            })
+            assert.equal(record.diameter,expected)
+            assert.equal(record.mode,'stain')
+            await activate('#goCoin')
+          }
+        }
         await page.fill('#diameter','24')
         await activate('#next')
+        assert(await page.evaluate(()=>{
+          const photo=document.querySelector('#view').getBoundingClientRect()
+          return [...document.querySelectorAll('#kind,.zoom')].every(el=>{
+            const b=el.getBoundingClientRect()
+            return b.top>=photo.bottom || b.bottom<=photo.top
+          })
+        }),'All edges of the uploaded photo must be reachable')
         await activate('#make')
         await page.waitForSelector('#error')
         await mark(.5625)

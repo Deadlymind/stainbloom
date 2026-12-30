@@ -56,3 +56,15 @@ export async function firstPaint(){
   const page=new DOMParser().parseFromString(html,'text/html')
   return Boolean(page.querySelector('h1') && page.querySelector('main img') && page.querySelector('main p') && page.querySelector('button'))
 }
+
+export async function enlargedTitle(){
+  await document.fonts.ready
+  const sizes=Array.from(document.querySelectorAll('body,body *'),el=>[el,parseFloat(getComputedStyle(el).fontSize)])
+  for(const [el,size] of sizes)el.style.setProperty('font-size',size*2+'px','important')
+  const node=document.querySelector('.intro p [data-text="tagline"]').firstChild
+  const start=node.textContent.lastIndexOf(' ')+1
+  const word=document.createRange()
+  word.setStart(node,start)
+  word.setEnd(node,node.length)
+  return word.getClientRects().length===1 && document.documentElement.scrollWidth<=innerWidth
+}

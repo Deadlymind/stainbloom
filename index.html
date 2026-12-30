@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <link rel="preload" as="image" href="./preview.webp" fetchpriority="high">
   <script src="/language-start.js"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#faf7ef">
@@ -33,13 +34,13 @@
 <header>
   <div class="brand"><img src="./icon.svg" alt=""><h1 data-text="name">StainBloom</h1></div>
   <div class="imports">
-    <button type="button" id="camera" data-label="cameraTitle" aria-label="Take a photo" data-title="cameraTitle" title="Take a photo"><i data-icon="camera"></i></button>
+    <button type="button" id="camera" data-label="cameraTitle" aria-label="Take a photo" data-title="cameraTitle" title="Take a photo"><i data-icon="camera"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6 10 3H14L16 6H20Q22 6 22 8V18Q22 20 20 20H4Q2 20 2 18V8Q2 6 4 6ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg></i></button>
     <button type="button" class="primary" id="open"><i data-icon="photo"></i><span data-text="choosePhoto">Choose photo</span></button>
     <input hidden type="file" id="file" accept="image/jpeg,image/png,image/webp">
   </div>
   <div class="choices">
-    <a class="switch" data-switch href="?look=new-kept" data-label="newDesign" aria-label="New design"><i data-icon="design"></i><span data-text="newDesign">New design</span></a>
-    <label class="language"><i data-icon="globe"></i><select data-language data-label="language" aria-label="Language"></select></label>
+    <a class="switch" data-switch href="?look=new-kept" data-label="newDesign" aria-label="New design"><i data-icon="design"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3H10V18A3 3 0 1 1 4 18ZM10 10L16 4L20 8L8 20M14 14H21V21H7M7 17V18"/></svg></i><span data-text="newDesign">New design</span></a>
+    <label class="language"><i data-icon="globe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12ZM3 12H21M12 3Q3 12 12 21Q21 12 12 3Z"/></svg></i><select data-language data-label="language" aria-label="Language"></select></label>
   </div>
 </header>
 <main>
@@ -51,13 +52,13 @@
   <div class="studio">
     <section class="viewer" data-label="workspace" aria-label="Work area">
       <div class="frame">
-        <img id="preview" src="./preview.webp" width="1160" height="900" data-alt="sampleAlt" alt="Red and pink embroidery on blue cloth">
+        <img id="preview" src="./preview.webp" fetchpriority="high" width="1160" height="900" data-alt="sampleAlt" alt="Red and pink embroidery on blue cloth">
         <canvas id="view" tabindex="0" role="application" data-label="canvas" aria-label="Photo and embroidery" aria-describedby="keys"></canvas>
         <span id="kind"><span data-text="example">Generated example</span></span>
         <button type="button" id="compare"><i data-icon="compare"></i><span><span data-text="before">Show stain</span></span></button>
         <div class="zoom">
           <button type="button" id="out" data-label="zoomOut" aria-label="Zoom out">−</button>
-          <button type="button" id="fit" data-label="fit" aria-label="Fit photo"><i data-icon="fit"></i></button>
+          <button type="button" id="fit" data-label="fit" aria-label="Fit photo"><i data-icon="fit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4V9M15 4H20V9M4 15V20H9M15 20H20V15"/></svg></i></button>
           <button type="button" id="in" data-label="zoomIn" aria-label="Zoom in">+</button>
         </div>
       </div>
@@ -72,7 +73,7 @@
       <div id="coinPanel" hidden>
         <p><span data-text="coinDetail">Tap the centre of the coin. The ring should touch its outer edge.</span></p>
         <label for="diameter"><span data-text="diameter">Real diameter in mm</span></label>
-        <input type="number" id="diameter" min="5" max="60" step=".01" inputmode="decimal" data-placeholder="diameterHint" placeholder="Enter 5 to 60" required>
+        <input type="text" id="diameter" inputmode="decimal" data-numeric autocomplete="off" spellcheck="false" data-placeholder="diameterHint" placeholder="Enter 5 to 60" required>
         <label for="width"><span data-text="widthLabel">Adjust ring width</span></label>
         <input id="width" type="range" min="16" step=".25">
         <p id="coinHint" role="status"></p>
@@ -158,7 +159,7 @@
   <p><span data-text="cameraDetail">Centre the coin next to the stain on flat cloth. Step back and zoom in. Keep the camera parallel to the cloth.</span></p>
   <p id="wait"><span data-text="soon">Waiting for camera access…</span></p>
   <video muted playsinline autoplay></video>
-  <button id="snap" class="primary wide" disabled><i data-icon="camera"></i><span data-text="snap">Take photo</span></button>
+  <button id="snap" class="primary wide" disabled><i data-icon="camera"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6 10 3H14L16 6H20Q22 6 22 8V18Q22 20 20 20H4Q2 20 2 18V8Q2 6 4 6ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg></i><span data-text="snap">Take photo</span></button>
 </dialog>
   </div>
   <script type="module" src="./src/main.js"></script>

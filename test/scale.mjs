@@ -1,6 +1,10 @@
-import {findCoin} from '../src/coin.js'
+import {findCoin,diameterValue} from '../src/coin.js'
 import {pdf} from '../src/pdf.js'
 import assert from 'node:assert/strict'
+for(const [input,expected] of [['5,5','5.5'],['26.50','26.5'],['٢٥٫٢٥','25.25'],['২৬,৫','26.5'],
+  ['२३','23'],['۵٫۰۱','5.01'],['１２，３','12.3'],['24.'+'0'.repeat(40),'24'],['60,00','60']])
+  assert.equal(diameterValue(input),expected)
+for(const input of ['','4.99','60.01','5..5','5,6.1','5e1','24.001','5,','5 5','23 mm'])assert.equal(diameterValue(input),'')
 const results=[]
 for(let i=0;i<40;i++){
  const width=392,height=288,data=new Uint8ClampedArray(width*height*4)

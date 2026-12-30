@@ -1,3 +1,14 @@
+// Leave the field untouched while typing. Calculations, drafts and project
+// files share a short decimal string in millimetres with a dot separator.
+const localDigits='٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९০১২৩৪৫৬৭৮৯０１２３４５６７８９'
+export function diameterValue(raw) {
+  const text=String(raw).trim().replace(/[٠-٩۰-۹०-९০-৯０-９]/g,d=>localDigits.indexOf(d)%10)
+    .replace(/[,٫，．]/,'.')
+  if(!/^\d+(?:\.\d{1,2}0*)?$/.test(text)) return ''
+  const mm=Number(text)
+  return mm>=5 && mm<=60 ? String(mm) : ''
+}
+
 // Fit ax² + 2bxy + cy² + dx + ey = 1 about a point inside the rim.
 function ellipse(points) {
   const m = Array.from({length: 5}, () => new Float64Array(6))

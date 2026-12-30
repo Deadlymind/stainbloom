@@ -77,8 +77,8 @@ nav button[aria-pressed=true] {border-color:var(--red);color:var(--red)}
 summary {cursor:pointer;min-height:44px;padding:12px 0;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 #inks {margin-bottom:6px}
 input[type=color] {padding:0;border:0;background:none;width:18%;cursor:pointer}
-input[type=number],input[type=range] {width:100%;accent-color:var(--red)}
-input[type=number] {border-radius:7px;border:1px solid #aaa99e;padding:10px}
+#diameter,input[type=range] {width:100%;accent-color:var(--red)}
+#diameter {border-radius:7px;border:1px solid #aaa99e;padding:10px}
 .wide {width:100%;margin-top:15px}
 .print {margin-top:12px}
 .print button {flex:1}
@@ -92,6 +92,7 @@ footer {margin:36px 0 16px;border-top:1px dashed #aba695;padding-top:18px;font-s
 footer div {gap:17px;flex-shrink:0}
 footer button.link {font-weight:400;min-width:44px}
 #saveError {padding:12px;margin-block:10px;color:#87220f;background:#f9e5d9;border-radius:5px}
+#error,#saveError {scroll-margin-block:12px}
 dialog {border:none;background:var(--paper);border-radius:16px;padding:clamp(18px,5vw,38px);width:min(92vw,555px);color:var(--ink);max-height:90dvh}
 dialog::backdrop {background:#221e1999}
 dialog h2 {font-size:33px}
@@ -198,6 +199,11 @@ input[type=color] {min-width:44px}
 
 #kind,#compare,footer,button,.intro,.files,dialog {overflow-wrap:anywhere}
 .viewer {container-type:inline-size}
+/* A coin or stain may reach any edge of a photo. */
+.frame.editing {display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:transparent;overflow:visible;border-radius:0}
+.frame.editing #view {background:#d6d7ce;flex:none}
+.frame.editing :is(#kind,#compare,.zoom) {position:static;max-width:100%;border-radius:8px}
+.frame.editing .zoom {margin-inline-start:auto}
 @container (max-width:18em) {
   .frame {display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:transparent}
   #kind,#compare,.zoom {position:static;max-width:100%;border-radius:8px}
@@ -239,3 +245,9 @@ header .imports {margin-inline-start:auto}
   :root:not([data-look=new]) #open {flex:1}
 }
 @media (prefers-reduced-motion:reduce) {* {scroll-behavior:auto}}
+@media (scripting:none) {
+  .imports,.language,[data-theme-toggle],#how,#privacy,.skip {display:none}
+  .switch span {display:inline}
+  .switch {padding-inline:8px}
+  noscript {display:block;margin-block:12px}
+}

@@ -40,7 +40,7 @@ header #how {margin-inline-start:auto;font-size:.96rem;font-weight:550;text-deco
 header .switch {border:1px solid var(--line);border-radius:6px;font-weight:550}
 .brand {gap:7px}
 :is(.switch,.language,[data-theme-toggle]):hover {background:var(--soft)}
-button,select,input[type=number] {font-family:inherit;border-radius:6px}
+button,select,#diameter {font-family:inherit;border-radius:6px}
 button.primary,button.primary:hover {color:var(--on)}
 button:not(:disabled):hover,select:hover {border-color:var(--red)}
 :focus-visible {outline:3px solid var(--red)}
@@ -61,7 +61,7 @@ button:not(:disabled):hover,select:hover {border-color:var(--red)}
   gap:8px;background:none;border-radius:0;overflow:visible;
 }
 .mount {width:100%;position:relative;isolation:isolate}
-.mount:not(.round) {border-radius:8px;overflow:hidden;background:var(--panel)}
+.mount:not(.round) {background:var(--panel)}
 .mount.round {padding:9.5% 8% 6.5%;isolation:isolate}
 .mount.round::after {
   content:"";position:absolute;inset:0;background:url(/hoop.svg) center/contain no-repeat;
@@ -167,6 +167,7 @@ dialog h2,.missing h1 {font-weight:750}
 }
 @media(max-width:345px) {
   .brand img {display:none}
+  html:lang(en) .intro p {font-size:7.9vw}
 }
 @media(max-height:476px) and (min-width:781px) {
   header {padding-block:2px}

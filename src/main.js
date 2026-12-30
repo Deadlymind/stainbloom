@@ -1,5 +1,5 @@
 import {t,translate,sheet,inks,palettes,styleNames,tips,pdfLabels,chooseLanguage,locale} from './words.js'
-import {findCoin,toMillimetres} from './coin.js'
+import {findCoin,toMillimetres,diameterValue} from './coin.js'
 import {design,place} from './flowers.js'
 import {pdf} from './pdf.js'
 import {loadFile,resize,select} from './photo.js'
@@ -21,7 +21,7 @@ const patchLabel=()=>t('patch',{width:patch.w,height:patch.h})
 
 $('app').inert=true
 translate()
-for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.dataset.icon)
+for(const i of document.querySelectorAll('[data-icon]:empty')) i.innerHTML=icon(i.dataset.icon)
 function named(tag,name) {
   const el=document.createElement(tag)
   el.title=name
@@ -49,9 +49,17 @@ for(const name of inks) {
   $('inks').append(input)
 }
 const view=$('view'), ctx=view.getContext('2d')
+function showNotice(el) {
+  // Focus may move to the correction field in this event. Scroll afterwards,
+  // with no focus change or motion if the alert is already in view.
+  requestAnimationFrame(()=>{
+    if(!el.hidden) el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+  })
+}
 function warn(message='') {
   $('error').hidden=!message
   $('error').textContent=message
+  if(message && message!==tips.working) showNotice($('error'))
 }
 function save() {
   return saveDraft(state,image)
@@ -64,6 +72,7 @@ function saveDraft(record,photo) {
     $('saveError').hidden=true
   }).catch(error=>{
     unsaved=true
+    if($('saveError').hidden) showNotice($('saveError'))
     $('saveError').hidden=false
     $('saveError').textContent=error.message==='conflict'?tips.conflict:tips.storage
   }).finally(()=>pending--)
@@ -91,6 +100,7 @@ function setPicture(photo,previous) {
   tool='select'; history=[]; motifs=[];paths=[]; zoom=1; before=false; drag=null; painting=false
   focus=cursor={x:w/2,y:h/2}
   $('kind').textContent=state.example?tips.example:tips.yours
+  state.diameter=diameterValue(state.diameter)
   $('diameter').value=state.diameter
   $('width').max=Math.min(w,h)
   $('paper').value=state.paper
@@ -128,6 +138,7 @@ function update() {
   Array.from($('palettes').children).forEach((el,i)=>el.setAttribute('aria-pressed',palettes[i].slice(1).every((c,k)=>c===colours[k])))
   Array.from($('inks').children).forEach((el,i)=>el.value=colours[i])
   view.dataset.mode=mode
+  if(!modern) view.parentElement.classList.toggle('editing',!state.example || mode!=='design')
   paint()
 }
 
@@ -272,7 +283,7 @@ $('privacy').onclick=()=>$('policy').showModal()
 $('goCoin').onclick=()=>mode('coin')
 $('goStain').onclick=$('next').onclick=()=>mode('stain')
 $('goDesign').onclick=$('make').onclick=()=>mode('design')
-$('diameter').oninput=()=>{state.diameter=$('diameter').value; warn(); save()}
+$('diameter').oninput=()=>{state.diameter=diameterValue($('diameter').value); warn(); save()}
 $('width').oninput=()=>{
   const c=state.coin, k=+$('width').value/(2*c.rx)
   c.rx*=k; c.ry*=k; c.manual=true

@@ -79,6 +79,10 @@ for(const engine of [chromium,firefox,webkit]){
           pixels:1160*900,mask:1160*900})
         await page.setInputFiles('#project',{name:'truncated.stainbloom',mimeType:'application/octet-stream',buffer:project.subarray(0,120)})
         await page.waitForSelector('#error')
+        await page.waitForFunction(()=>{
+          const warning=document.getElementById('error').getBoundingClientRect()
+          return warning.top>=0 && warning.bottom<=innerHeight
+        })
         await check()
         assert.deepEqual(await page.evaluate(storedProject),saved,'Damaged file modified the saved draft')
         const caches=await page.evaluate(async()=>{

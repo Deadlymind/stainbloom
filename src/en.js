@@ -18,6 +18,8 @@ export const pdfLabels=[
   '5 cm   /   Print at actual size (100%). Measure before stitching.'
 ]
 export const tips={
+  resume:'Camera stopped when you left the page. Use the camera button to restart.',
+  recover:'Your photo is safe here. The marks could not be read. Mark the stain again.',
   invalid:'Choose a JPEG, PNG or WebP photo that opens on your device.',
   huge:'Use a smaller photo, up to 20 MB and 40 megapixels.',
   failed:'Could not read that photo. Try a different JPEG, PNG or WebP.',
@@ -59,6 +61,7 @@ export const ui=`
 <main>
   <div class="intro"><p>Turn a stain into embroidery.</p><button class="link" id="how">How it works</button></div>
   <p role="alert" id="error" hidden></p>
+  <button id="restore" hidden><i data-icon="undo"></i>Undo replacement</button>
   <div class="studio">
     <section class="viewer" aria-label="Work area">
       <div class="frame">
@@ -103,6 +106,7 @@ export const ui=`
       </div>
       <div id="designPanel">
         <p id="dimensions"></p>
+        <p id="edge" role="status" hidden>Some stitches may extend outside the photo. The PDF includes the whole pattern.</p>
         <h3>Flower style</h3>
         <div id="styles" role="group" aria-label="Flower style"></div>
         <h3>Thread colours</h3>

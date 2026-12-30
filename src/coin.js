@@ -33,7 +33,7 @@ export function findCoin({width:w,height:h,data}, x, y) {
     const i=Math.floor(u), j=Math.floor(v), a=u-i, b=v-j, p=(i+j*w)*4+k
     return (1-b)*((1-a)*data[p]+a*data[p+4]) + b*((1-a)*data[p+4*w]+a*data[p+4*w+4])
   }
-  const peaks=[]
+  const peaks=[], outer=[]
   for (let i=0; i<144; i++) {
     const t=i*Math.PI/72, c=Math.cos(t), s=Math.sin(t)
     const g=[]
@@ -53,8 +53,26 @@ export function findCoin({width:w,height:h,data}, x, y) {
     if (best<35) continue
     const r=at+.5*(g[at+1]-g[at-1])/(best*2-g[at-1]-g[at+1] || 1)
     peaks.push([r*c,r*s,r])
+    // On two-tone coins the strongest change may be inside the border.
+    // Accept a second, weaker rim only with support all around the coin.
+    let edge=0
+    for(let j=at+3;j<Math.min(at+Math.max(7,.18*r),g.length-1);j++){
+      if(g[j]>Math.max(50,.46*best,edge?g[edge]:0) && g[j]>=g[j-1] && g[j]>=g[j+1]) edge=j
+    }
+    if(edge) {
+      const p=edge+.5*(g[edge+1]-g[edge-1])/(2*g[edge]-g[edge-1]-g[edge+1]||1)
+      outer.push([p*c,p*s,p])
+    }
   }
   if (peaks.length<86) return
+  if(outer.length>=90) {
+    const ring=fit(outer,x,y)
+    if(ring) return ring
+  }
+  return fit(peaks,x,y)
+}
+
+function fit(peaks,x,y) {
   const mid=peaks.map(p=>p[2]).sort((a,b)=>a-b)[peaks.length>>1]
   let good=peaks.filter(p=>Math.abs(p[2]-mid)<.31*mid)
   for (const factor of [.12,.045,.018,0]) {

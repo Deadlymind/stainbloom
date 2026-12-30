@@ -12,7 +12,7 @@ const canvas=()=>document.createElement('canvas')
 const viewLayer=canvas(), stitched=canvas(), marked=canvas()
 let state,image,w,h, paths=[], motifs=[], tool='select', before=false, history=[]
 let zoom=1,focus,scale,ox,oy,cursor,drag, painting=false,markLayer
-let opening=0
+let opening=0, previousWork
 
 $('app').innerHTML=ui
 for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.dataset.icon)
@@ -32,12 +32,21 @@ function validCoin() {
   return state.coin && state.diameter>=5 && state.diameter<=60 && $('diameter').validity.valid
 }
 function setPicture(photo,previous) {
+  if(image) {
+    previousWork={image,state,history}
+    $('restore').hidden=false
+  }
   image=photo
   w=photo.width;h=photo.height
   for(const layer of [viewLayer,stitched,marked]) {layer.width=w; layer.height=h}
   viewLayer.getContext('2d').putImageData(image,0,0)
   markLayer=marked.getContext('2d').createImageData(w,h)
   state=previous||{mode:'coin',mask:new Uint8Array(w*h),seed:1,style:0,colours:palettes[0].slice(1),diameter:'',paper:'A4'}
+  const lostMask=!(state.mask instanceof Uint8Array) || state.mask.length!==w*h
+  if(lostMask) {
+    state.mask=new Uint8Array(w*h)
+    state.mode=state.coin?'stain':'coin'
+  }
   tool='select'; history=[]; motifs=[];paths=[]; zoom=1; before=false; drag=null; painting=false
   focus=cursor={x:w/2,y:h/2}
   $('kind').textContent=state.example?tips.example:tips.yours
@@ -48,6 +57,7 @@ function setPicture(photo,previous) {
   syncMask()
   warn()
   mode(state.mode,false)
+  if(lostMask) warn(tips.recover)
 }
 function syncMask() {
   const d=markLayer.data
@@ -80,14 +90,16 @@ function update() {
 
 function dimensions() {
   const map=toMillimetres(state.coin,+state.diameter)
-  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity
+  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity, clipped=false
   for (const {path} of paths) for (const [, ...coords] of path) {
     for (let i=0;i<coords.length;i+=2) {
+      if(coords[i]<0 || coords[i+1]<0 || coords[i]>w || coords[i+1]>h) clipped=true
       const [x,y]=map(coords[i],coords[i+1])
       l=Math.min(l,x); r=Math.max(r,x); t=Math.min(t,y); b=Math.max(b,y)
     }
   }
   $('dimensions').textContent='≈ '+Math.ceil(r-l)+' × '+Math.ceil(b-t)+' mm'
+  $('edge').hidden=!clipped
 }
 
 function redraw(rearrange=false) {
@@ -329,6 +341,17 @@ function accept(photo) {
   save(true)
 }
 $('reset').onclick=demo
+$('restore').onclick=()=>{
+  if(!previousWork) return
+  opening++
+  const old=previousWork
+  setPicture(old.image,old.state)
+  history=old.history
+  previousWork=null
+  $('restore').hidden=true
+  update()
+  save(true)
+}
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{
   const file=$('file').files?.[0]
@@ -354,7 +377,7 @@ $('camera').onclick=async()=>{
   $('snap').disabled=true
   try {
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}},audio:false})
-    if(current!==request || !$('capture').open) {stopCamera(stream);return}
+    if(current!==request || document.hidden || !$('capture').open) {stopCamera(stream);return}
     video.srcObject=stream
     await video.play()
     $('wait').hidden=true
@@ -363,8 +386,20 @@ $('camera').onclick=async()=>{
     if($('capture').open && request===current) {$('capture').close();warn(tips.camera)}
   }
 }
-$('capture').onclose=()=>{request++;stopCamera(video.srcObject);video.srcObject=null}
-window.addEventListener('pagehide',()=>{$('capture').close();stopCamera(video.srcObject)})
+function endCamera() {
+  request++
+  stopCamera(video.srcObject)
+  video.srcObject=null
+}
+$('capture').onclose=()=>{if(!$('capture').open) endCamera()}
+function suspend() {
+  if(!$('capture').open) return
+  endCamera()
+  $('capture').close()
+  warn(tips.resume)
+}
+window.addEventListener('pagehide',suspend)
+document.addEventListener('visibilitychange',()=>{if(document.hidden) suspend()})
 $('snap').onclick=()=>{
   try {opening++;accept(resize(video))}
   catch {warn(tips.camera)}

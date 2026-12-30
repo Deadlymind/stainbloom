@@ -9,7 +9,19 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div id="app"></div>
+  <div id="app">
+    <header>
+      <div class="brand"><img src="./icon.svg" alt=""><h1>Stain<span>Bloom</span></h1></div>
+      <div class="imports"><button disabled>Choose photo</button></div>
+    </header>
+    <main>
+      <div class="intro"><p>Turn a stain into embroidery.</p><button class="link" disabled>How it works</button></div>
+      <div class="studio">
+        <section class="viewer"><img class="frame" width="1160" height="900" src="./preview.webp" alt="Red and pink embroidery on blue cloth"></section>
+        <section class="panel"><h2>Your pattern</h2><noscript>Enable JavaScript to make your own pattern.</noscript></section>
+      </div>
+    </main>
+  </div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

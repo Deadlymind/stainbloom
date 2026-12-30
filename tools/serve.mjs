@@ -1,7 +1,7 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 
-const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'}
+const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp'}
 const root=new URL('../',import.meta.url)
 const server=createServer(async(req,res)=>{
   const name=req.url.split('?')[0].slice(1)||'index.html'

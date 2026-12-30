@@ -1,5 +1,5 @@
-const cache='stainbloom-v1'
-const files=['./','./index.html','./404.html','./icon.svg','./style.css',
+const cache='stainbloom-v2'
+const files=['./','./index.html','./404.html','./icon.svg','./style.css','./preview.webp',
   ...['art','coin','draft','en','flowers','main','pdf','photo'].map(name=>'./src/'+name+'.js')]
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

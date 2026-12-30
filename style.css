@@ -156,3 +156,26 @@ video {display:block;max-height:49dvh;width:100%}
   .intro p {font-size:16px}
   #dimensions {position:static}
 }
+
+img.frame {display:block;width:100%;height:auto}
+#view:not([data-mode]) {background:url('./preview.webp') center/cover}
+header,.intro,.imports,.brand,.print,.seg,footer div,.actions,nav {flex-wrap:wrap}
+.brand,.imports,.panel,footer div {min-width:0;max-width:100%}
+header,.intro,footer div {row-gap:5px}
+#open,nav button,.actions button,.print button,.seg button,#styles button {flex-basis:auto}
+#camera,.zoom button {width:44px;min-width:44px}
+footer a {display:inline-flex;align-items:center;min-width:44px;min-height:44px}
+#dimensions {position:static}
+#restore {margin-block-end:10px}
+#edge {color:var(--red)}
+#styles {flex-wrap:wrap}
+#styles button {min-width:min(100%,5em)}
+#inks {flex-wrap:wrap;gap:5px}
+input[type=color] {min-width:44px}
+#compare {max-width:calc(100% - 170px);border-radius:14px}
+#kind {max-width:calc(100% - 36px)}
+.panel,.brand {overflow-wrap:anywhere}
+@media(max-width:390px) {
+  #compare i {display:none}
+  #compare {padding-inline:5px}
+}

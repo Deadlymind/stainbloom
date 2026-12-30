@@ -34,12 +34,13 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@latest
           npx playwright install --with-deps chromium firefox webkit
+          node test/scale.mjs
           node test/browser.mjs
 
       - name: Pack the site
         run: |
           mkdir site
-          cp -r index.html 404.html style.css icon.svg sw.js src site
+          cp -r index.html 404.html style.css icon.svg preview.webp sw.js src site
           tar -czf site.tar.gz -C site $(ls site)
           sha256sum site.tar.gz | cut -d' ' -f1 > site.sha256
 
